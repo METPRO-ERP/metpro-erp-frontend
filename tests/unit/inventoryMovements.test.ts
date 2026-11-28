@@ -7,10 +7,12 @@ import {
   checkOpeningRow,
   checkReason,
   checkReceiptRow,
+  LOT_UNKNOWN_MESSAGE,
   parsePositive,
   parseSignedQty,
   isDummyBlocked,
   type OpeningRowForm,
+  type PickerLot,
 } from "@/lib/inventoryMovements";
 
 const base: InvItem = {
@@ -83,32 +85,67 @@ describe("receipt line (cost is a typed line total)", () => {
   });
 });
 
-describe("issue line (quote required, no lot on the API line)", () => {
-  it("accepts a non-lot item with a quantity", () => {
-    expect(checkIssueRow({ item_id: "7", quantity: "4" }, base).line).toEqual({ item_id: 7, quantity: 4 });
+const lotA: PickerLot = { id: 40, lot_ref: "C-001", available_quantity: 100 };
+const lotUnknown: PickerLot = { id: 41, lot_ref: "C-002", available_quantity: null };
+
+describe("issue line (quote required; a lot item names a lot covered by its available quantity, I-D5)", () => {
+  it("accepts a non-lot item with a quantity and sends no lot", () => {
+    expect(checkIssueRow({ item_id: "7", quantity: "4", lot_id: "" }, base).line).toEqual({ item_id: 7, quantity: 4 });
   });
 
-  it("refuses a lot item, because the API issue line names no lot (reported gap)", () => {
-    const r = checkIssueRow({ item_id: "8", quantity: "10" }, coil);
+  it("refuses a non-lot item that carries a lot", () => {
+    expect(checkIssueRow({ item_id: "7", quantity: "4", lot_id: "40" }, base, lotA).errors.lot).toBeTruthy();
+  });
+
+  it("a lot item needs a named lot", () => {
+    const r = checkIssueRow({ item_id: "8", quantity: "10", lot_id: "" }, coil);
     expect(r.line).toBeUndefined();
-    expect(r.errors.item).toContain("lote");
+    expect(r.errors.lot).toBeTruthy();
+  });
+
+  it("a lot item issues from the named lot when the quantity is covered", () => {
+    expect(checkIssueRow({ item_id: "8", quantity: "100", lot_id: "40" }, coil, lotA).line).toEqual({ item_id: 8, quantity: 100, lot_id: 40 });
+  });
+
+  it("refuses more than the named lot holds, even if the item holds more", () => {
+    const r = checkIssueRow({ item_id: "8", quantity: "101", lot_id: "40" }, coil, lotA);
+    expect(r.line).toBeUndefined();
+    expect(r.errors.quantity).toContain("100");
+  });
+
+  it("never invents a number when the available quantity is unknown", () => {
+    const r = checkIssueRow({ item_id: "8", quantity: "1", lot_id: "41" }, coil, lotUnknown);
+    expect(r.line).toBeUndefined();
+    expect(r.errors.lot).toBe(LOT_UNKNOWN_MESSAGE);
   });
 
   it("refuses no item and zero quantity", () => {
-    expect(checkIssueRow({ item_id: "", quantity: "1" }, undefined).errors.item).toBeTruthy();
-    expect(checkIssueRow({ item_id: "7", quantity: "0" }, base).errors.quantity).toBeTruthy();
+    expect(checkIssueRow({ item_id: "", quantity: "1", lot_id: "" }, undefined).errors.item).toBeTruthy();
+    expect(checkIssueRow({ item_id: "7", quantity: "0", lot_id: "" }, base).errors.quantity).toBeTruthy();
   });
 });
 
 describe("adjustment", () => {
   it("a gain needs a typed total cost", () => {
-    expect(checkAdjustRow({ item_id: "7", direction: "gain", quantity: "2", total_cost: "" }, base).errors.total_cost).toBeTruthy();
-    expect(checkAdjustRow({ item_id: "7", direction: "gain", quantity: "2", total_cost: "300" }, base).line).toEqual({ item_id: 7, quantity: 2, total_cost: 300 });
+    expect(checkAdjustRow({ item_id: "7", direction: "gain", quantity: "2", total_cost: "", lot_id: "" }, base).errors.total_cost).toBeTruthy();
+    expect(checkAdjustRow({ item_id: "7", direction: "gain", quantity: "2", total_cost: "300", lot_id: "" }, base).line).toEqual({ item_id: 7, quantity: 2, total_cost: 300 });
   });
 
   it("a loss is valued at average and must carry no cost", () => {
-    expect(checkAdjustRow({ item_id: "7", direction: "loss", quantity: "2", total_cost: "300" }, base).errors.total_cost).toBeTruthy();
-    expect(checkAdjustRow({ item_id: "7", direction: "loss", quantity: "2", total_cost: "" }, base).line).toEqual({ item_id: 7, quantity: -2, total_cost: null });
+    expect(checkAdjustRow({ item_id: "7", direction: "loss", quantity: "2", total_cost: "300", lot_id: "" }, base).errors.total_cost).toBeTruthy();
+    expect(checkAdjustRow({ item_id: "7", direction: "loss", quantity: "2", total_cost: "", lot_id: "" }, base).line).toEqual({ item_id: 7, quantity: -2, total_cost: null });
+  });
+
+  it("a loss on a lot item cannot exceed the named lot", () => {
+    expect(checkAdjustRow({ item_id: "8", direction: "loss", quantity: "101", total_cost: "", lot_id: "40" }, coil, lotA).errors.quantity).toBeTruthy();
+    expect(checkAdjustRow({ item_id: "8", direction: "loss", quantity: "100", total_cost: "", lot_id: "40" }, coil, lotA).line)
+      .toEqual({ item_id: 8, quantity: -100, total_cost: null, lot_id: 40 });
+  });
+
+  it("a gain on a lot item needs a named lot and has no cap", () => {
+    expect(checkAdjustRow({ item_id: "8", direction: "gain", quantity: "500", total_cost: "900", lot_id: "" }, coil).errors.lot).toBeTruthy();
+    expect(checkAdjustRow({ item_id: "8", direction: "gain", quantity: "500", total_cost: "900", lot_id: "40" }, coil, lotA).line)
+      .toEqual({ item_id: 8, quantity: 500, total_cost: 900, lot_id: 40 });
   });
 
   it("the reason is mandatory before any request", () => {

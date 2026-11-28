@@ -8,7 +8,16 @@ import type { InvItem, InvItemInput, InvUnit } from "@/lib/inventoryApi";
 
 const TWO_DECIMALS = /^\d+(\.\d{1,2})?$/;
 
-export type RowErrors = Partial<Record<"item" | "quantity" | "total_cost" | "lot_ref" | "weight_lb" | "quote" | "reason" | "sku" | "name" | "kind" | "stock_unit" | "row", string>>;
+export type RowErrors = Partial<Record<"item" | "lot" | "quantity" | "total_cost" | "lot_ref" | "weight_lb" | "quote" | "reason" | "sku" | "name" | "kind" | "stock_unit" | "row", string>>;
+
+/** A lot as the item detail returns it. available_quantity is null when the server cannot state it (not exactly one active warehouse). */
+export interface PickerLot {
+  id: number;
+  lot_ref: string;
+  available_quantity?: number | null;
+}
+
+export const LOT_UNKNOWN_MESSAGE = "No se puede mostrar la existencia de este lote. Seleccione un solo almacén activo para registrar con lote.";
 
 /** Strictly positive, up to 2 decimals. */
 export function parsePositive(raw: string): { value: number | null; error?: string } {
@@ -81,20 +90,54 @@ export function checkReceiptRow(f: ReceiptRowForm, item: InvItem | undefined): {
 export interface IssueRowForm {
   item_id: string;
   quantity: string;
+  lot_id: string;
+}
+
+/** Shared lot rule for issue and adjustment lines (I-D5). Returns the lot id to send, or field errors. */
+export function checkLotPick(
+  lotId: string,
+  item: InvItem,
+  lot: PickerLot | undefined,
+  quantity: number | null,
+  capped: boolean,
+): { lot_id: number | null; errors: RowErrors } {
+  const errors: RowErrors = {};
+  if (!item.tracks_lots) {
+    if (lotId !== "") errors.lot = "Este artículo no se controla por lote.";
+    return { lot_id: null, errors };
+  }
+  if (lotId === "" || !lot) {
+    errors.lot = "Indique el lote de la existencia.";
+    return { lot_id: null, errors };
+  }
+  if (capped && quantity !== null) {
+    if (lot.available_quantity === null || lot.available_quantity === undefined) {
+      errors.lot = LOT_UNKNOWN_MESSAGE;
+    } else if (quantity > lot.available_quantity) {
+      errors.quantity = `Supera la existencia del lote (${lot.available_quantity}).`;
+    }
+  }
+  return { lot_id: lot.id, errors };
 }
 
 /**
- * An issue names no lot: the API's issue line carries only item and quantity. A lot item therefore cannot be
- * issued from this form yet (gap reported to Fabian; not worked around).
+ * Issue line: a lot item must name a lot whose available quantity covers the line (I-D5). A non-lot item names no lot.
  */
-export function checkIssueRow(f: IssueRowForm, item: InvItem | undefined): { line?: { item_id: number; quantity: number }; errors: RowErrors } {
+export function checkIssueRow(f: IssueRowForm, item: InvItem | undefined, lot?: PickerLot): { line?: { item_id: number; quantity: number; lot_id?: number }; errors: RowErrors } {
   const errors: RowErrors = {};
   if (!item) errors.item = "Seleccione el artículo.";
-  else if (item.tracks_lots) errors.item = "Este artículo se controla por lote. La salida por lote no está disponible en esta versión.";
   const q = parsePositive(f.quantity);
   if (q.error) errors.quantity = q.error;
+  let lotId: number | null = null;
+  if (item) {
+    const pick = checkLotPick(f.lot_id, item, lot, q.value, true);
+    lotId = pick.lot_id;
+    Object.assign(errors, pick.errors);
+  }
   if (Object.keys(errors).length > 0 || !item || q.value === null) return { errors };
-  return { line: { item_id: item.id, quantity: q.value }, errors };
+  return lotId === null
+    ? { line: { item_id: item.id, quantity: q.value }, errors }
+    : { line: { item_id: item.id, quantity: q.value, lot_id: lotId }, errors };
 }
 
 export function checkIssueHeader(quoteId: string): RowErrors {
@@ -106,10 +149,14 @@ export interface AdjustRowForm {
   direction: "gain" | "loss";
   quantity: string;
   total_cost: string;
+  lot_id: string;
 }
 
-/** Gain needs a typed total cost; loss is valued at the average and takes no cost (backend rule). */
-export function checkAdjustRow(f: AdjustRowForm, item: InvItem | undefined): { line?: { item_id: number; quantity: number; total_cost: number | null }; errors: RowErrors } {
+/**
+ * Gain needs a typed total cost; loss is valued at the average and takes no cost (backend rule).
+ * A lot item names a lot; a loss cannot exceed the named lot's available quantity (I-D5). A gain has no cap.
+ */
+export function checkAdjustRow(f: AdjustRowForm, item: InvItem | undefined, lot?: PickerLot): { line?: { item_id: number; quantity: number; total_cost: number | null; lot_id?: number }; errors: RowErrors } {
   const errors: RowErrors = {};
   if (!item) errors.item = "Seleccione el artículo.";
   const q = parseSignedQty(f.quantity, f.direction);
@@ -122,8 +169,17 @@ export function checkAdjustRow(f: AdjustRowForm, item: InvItem | undefined): { l
   } else if (f.total_cost.trim() !== "") {
     errors.total_cost = "La salida por ajuste se valora al costo promedio: no indique costo.";
   }
+  let lotId: number | null = null;
+  if (item) {
+    const magnitude = q.value === null ? null : Math.abs(q.value);
+    const pick = checkLotPick(f.lot_id, item, lot, magnitude, f.direction === "loss");
+    lotId = pick.lot_id;
+    Object.assign(errors, pick.errors);
+  }
   if (Object.keys(errors).length > 0 || !item || q.value === null) return { errors };
-  return { line: { item_id: item.id, quantity: q.value, total_cost: total }, errors };
+  return lotId === null
+    ? { line: { item_id: item.id, quantity: q.value, total_cost: total }, errors }
+    : { line: { item_id: item.id, quantity: q.value, total_cost: total, lot_id: lotId }, errors };
 }
 
 export function checkReason(reason: string): RowErrors {

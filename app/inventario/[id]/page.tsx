@@ -105,7 +105,7 @@ function Detalle({ isAdmin }: { isAdmin: boolean }) {
     }
   };
 
-  if (error && !item) return <div className="space-y-4"><ErrorBanner message={error} /><Link href={"/inventario" as Route} className="text-sm underline">Volver al inventario</Link></div>;
+  if (error && !item) return <div className="space-y-4"><ErrorBanner message={error} /><Link href={"/inventario" as Route} className="hit-44 relative inline-flex items-center text-sm underline">Volver al inventario</Link></div>;
   if (!item) return <p className="text-sm text-muted">Cargando…</p>;
 
   return (

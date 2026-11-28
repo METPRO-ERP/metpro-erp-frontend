@@ -55,6 +55,8 @@ export interface InvLot {
   lot_ref: string;
   weight_lb: number | null;
   entry_quantity: number;
+  /** Null when the server cannot state it (not exactly one active warehouse). Never substitute a number. */
+  available_quantity?: number | null;
   created_at: string | null;
   /** Admin only. */
   entry_cost?: number;
@@ -113,6 +115,9 @@ const CODE_MESSAGES: Record<string, string> = {
   INVENTORY_LOT_REQUIRED: "Este artículo se controla por lote: indique la referencia del lote y el peso en libras.",
   INVENTORY_LOT_NOT_ALLOWED: "Este artículo no se controla por lote: no indique lote ni peso.",
   INVENTORY_LOT_EXISTS: "Ya existe un lote con esa referencia para este artículo.",
+  INVENTORY_LOT_NAME_REQUIRED: "Este artículo se controla por lote: indique el lote de la existencia.",
+  INVENTORY_LOT_MISMATCH: "El lote indicado no pertenece a este artículo. Seleccione el lote de la lista.",
+  INVENTORY_LOT_INSUFFICIENT: "El lote no tiene existencia suficiente para esta operación. No se registró nada.",
   INVENTORY_DUPLICATE_ROW: "Un artículo está repetido en la carga inicial.",
   INVENTORY_ITEM_NOT_FOUND: "Artículo de inventario no encontrado.",
   INVENTORY_ITEM_INACTIVE: "El artículo está inactivo.",

@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import ErrorBanner from "@/components/ui/ErrorBanner";
 import { businessToday } from "@/lib/dates";
 import {
+  getInventoryItem,
   inventoryErrorMessage,
   listProjectsForPicker,
   listQuotesForPicker,
@@ -31,6 +32,8 @@ import {
   checkOpeningRow,
   checkReason,
   checkReceiptRow,
+  LOT_UNKNOWN_MESSAGE,
+  type PickerLot,
   type RowErrors,
 } from "@/lib/inventoryMovements";
 
@@ -76,7 +79,31 @@ function Num({ id, label, value, onChange, error, placeholder }: { id: string; l
   );
 }
 
-function Actions({ busy, label, onCancel }: { busy: boolean; label: string; onCancel?: () => void }) {
+/**
+ * Lot picker for issue and adjustment lines. Rendered only for lot items. Shows the available quantity of each lot
+ * as the server states it. A null available quantity is never replaced by a number (LOT_UNKNOWN_MESSAGE).
+ */
+function LotSelect({ id, lots, value, error, unit, onChange }: { id: string; lots: PickerLot[] | null; value: string; error?: string; unit: string; onChange: (v: string) => void }) {
+  if (lots === null) return <p className="text-sm text-ink-muted">Cargando lotes…</p>;
+  const unknown = lots.some((l) => l.available_quantity === null || l.available_quantity === undefined);
+  return (
+    <div>
+      <Label htmlFor={id}>Lote de la existencia</Label>
+      <select id={id} className={field} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={Boolean(error)}>
+        <option value="">{lots.length === 0 ? "Sin lotes con existencia" : "Seleccione…"}</option>
+        {lots.map((l) => (
+          <option key={l.id} value={String(l.id)}>
+            {l.available_quantity === null || l.available_quantity === undefined ? `${l.lot_ref} (existencia no disponible)` : `${l.lot_ref} · disponible ${l.available_quantity} ${unit}`}
+          </option>
+        ))}
+      </select>
+      {unknown && <p className="mt-1 text-sm text-ink-muted">{LOT_UNKNOWN_MESSAGE}</p>}
+      <FieldError message={error} />
+    </div>
+  );
+}
+
+function Actions({ busy, label, onCancel }:{ busy: boolean; label: string; onCancel?: () => void }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
       {onCancel && <Button type="button" variant="outline" onClick={onCancel} disabled={busy}>Cancelar</Button>}
@@ -167,7 +194,14 @@ export function ReceiptForm({ items, onDone }: { items: InvItem[]; onDone: (r: I
 // Salida a trabajo (any signed-in user): the job is a quote; cost is never shown (I-D8, I-D9).
 // ------------------------------------------------------
 
-interface IssueRow { id: number; item_id: string; quantity: string; errors: RowErrors }
+interface IssueRow { id: number; item_id: string; quantity: string; lot_id: string; lots: PickerLot[] | null; errors: RowErrors }
+
+/** Loads the lots of a lot item into its row. A failed load shows no lots, so the line cannot be submitted. */
+function loadRowLots(setRows: React.Dispatch<React.SetStateAction<IssueRow[]>>, rowId: number, itemId: string) {
+  getInventoryItem(Number(itemId))
+    .then((d) => setRows((rs) => rs.map((r) => (r.id === rowId && r.item_id === itemId ? { ...r, lots: d.lots } : r))))
+    .catch(() => setRows((rs) => rs.map((r) => (r.id === rowId && r.item_id === itemId ? { ...r, lots: [] } : r))));
+}
 
 export function IssueForm({ items, onDone }: { items: InvItem[]; onDone: (r: InvMovementResult) => void }) {
   const [date, setDate] = useState(businessToday());
@@ -176,7 +210,7 @@ export function IssueForm({ items, onDone }: { items: InvItem[]; onDone: (r: Inv
   const [note, setNote] = useState("");
   const [quotes, setQuotes] = useState<Array<{ quote_id: string; label: string }>>([]);
   const [projects, setProjects] = useState<Array<{ id: number; label: string }>>([]);
-  const [rows, setRows] = useState<IssueRow[]>([{ id: nextId(), item_id: "", quantity: "", errors: {} }]);
+  const [rows, setRows] = useState<IssueRow[]>([{ id: nextId(), item_id: "", quantity: "", lot_id: "", lots: null, errors: {} }]);
   const [headerErrors, setHeaderErrors] = useState<RowErrors>({});
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -200,7 +234,10 @@ export function IssueForm({ items, onDone }: { items: InvItem[]; onDone: (r: Inv
     setServerError(null);
     const hErr = checkIssueHeader(quoteId);
     setHeaderErrors(hErr);
-    const checked = rows.map((r) => ({ row: r, res: checkIssueRow(r, items.find((i) => String(i.id) === r.item_id)) }));
+    const checked = rows.map((r) => ({
+      row: r,
+      res: checkIssueRow(r, items.find((i) => String(i.id) === r.item_id), r.lots?.find((l) => String(l.id) === r.lot_id)),
+    }));
     setRows(checked.map(({ row, res }) => ({ ...row, errors: res.errors })));
     if (Object.keys(hErr).length > 0 || checked.some(({ res }) => Object.keys(res.errors).length > 0)) return;
     setBusy(true);
@@ -243,12 +280,31 @@ export function IssueForm({ items, onDone }: { items: InvItem[]; onDone: (r: Inv
       {rows.map((r, idx) => (
         <fieldset key={r.id} className="space-y-3 rounded-lg border border-line bg-surface p-4">
           <legend className="px-1 text-sm font-medium">Línea {idx + 1}</legend>
-          <ItemSelect id={`is-item-${r.id}`} items={items} value={r.item_id} error={r.errors.item} onChange={(v) => patch(r.id, { item_id: v })} />
+          <ItemSelect
+            id={`is-item-${r.id}`}
+            items={items}
+            value={r.item_id}
+            error={r.errors.item}
+            onChange={(v) => {
+              patch(r.id, { item_id: v, lot_id: "", lots: null, errors: {} });
+              if (items.find((i) => String(i.id) === v)?.tracks_lots) loadRowLots(setRows, r.id, v);
+            }}
+          />
           <Num id={`is-qty-${r.id}`} label="Cantidad" value={r.quantity} error={r.errors.quantity} onChange={(v) => patch(r.id, { quantity: v })} />
+          {items.find((i) => String(i.id) === r.item_id)?.tracks_lots && (
+            <LotSelect
+              id={`is-lot-${r.id}`}
+              lots={r.lots}
+              value={r.lot_id}
+              error={r.errors.lot}
+              unit={unitLabel(items.find((i) => String(i.id) === r.item_id)!.stock_unit)}
+              onChange={(v) => patch(r.id, { lot_id: v })}
+            />
+          )}
           {rows.length > 1 && <Button type="button" variant="ghost" onClick={() => setRows((rs) => rs.filter((x) => x.id !== r.id))}>Quitar línea</Button>}
         </fieldset>
       ))}
-      <Button type="button" variant="outline" onClick={() => setRows((rs) => [...rs, { id: nextId(), item_id: "", quantity: "", errors: {} }])}>Agregar línea</Button>
+      <Button type="button" variant="outline" onClick={() => setRows((rs) => [...rs, { id: nextId(), item_id: "", quantity: "", lot_id: "", lots: null, errors: {} }])}>Agregar línea</Button>
       <div>
         <Label htmlFor="is-note">Nota (opcional)</Label>
         <Input id="is-note" className={field} value={note} onChange={(e) => setNote(e.target.value)} />
@@ -262,14 +318,20 @@ export function IssueForm({ items, onDone }: { items: InvItem[]; onDone: (r: Inv
 // Ajuste (admin): a reason is mandatory, checked before the API is called.
 // ------------------------------------------------------
 
-interface AdjustRow { id: number; item_id: string; direction: "gain" | "loss"; quantity: string; total_cost: string; errors: RowErrors }
+interface AdjustRow { id: number; item_id: string; direction: "gain" | "loss"; quantity: string; total_cost: string; lot_id: string; lots: PickerLot[] | null; errors: RowErrors }
+
+function loadAdjustRowLots(setRows: React.Dispatch<React.SetStateAction<AdjustRow[]>>, rowId: number, itemId: string) {
+  getInventoryItem(Number(itemId))
+    .then((d) => setRows((rs) => rs.map((r) => (r.id === rowId && r.item_id === itemId ? { ...r, lots: d.lots } : r))))
+    .catch(() => setRows((rs) => rs.map((r) => (r.id === rowId && r.item_id === itemId ? { ...r, lots: [] } : r))));
+}
 
 export function AdjustmentForm({ items, onDone }: { items: InvItem[]; onDone: (r: InvMovementResult) => void }) {
   const [date, setDate] = useState(businessToday());
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
   const [reasonError, setReasonError] = useState<RowErrors>({});
-  const [rows, setRows] = useState<AdjustRow[]>([{ id: nextId(), item_id: "", direction: "loss", quantity: "", total_cost: "", errors: {} }]);
+  const [rows, setRows] = useState<AdjustRow[]>([{ id: nextId(), item_id: "", direction: "loss", quantity: "", total_cost: "", lot_id: "", lots: null, errors: {} }]);
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -280,7 +342,10 @@ export function AdjustmentForm({ items, onDone }: { items: InvItem[]; onDone: (r
     setServerError(null);
     const rErr = checkReason(reason);
     setReasonError(rErr);
-    const checked = rows.map((r) => ({ row: r, res: checkAdjustRow(r, items.find((i) => String(i.id) === r.item_id)) }));
+    const checked = rows.map((r) => ({
+      row: r,
+      res: checkAdjustRow(r, items.find((i) => String(i.id) === r.item_id), r.lots?.find((l) => String(l.id) === r.lot_id)),
+    }));
     setRows(checked.map(({ row, res }) => ({ ...row, errors: res.errors })));
     if (Object.keys(rErr).length > 0 || checked.some(({ res }) => Object.keys(res.errors).length > 0)) return;
     setBusy(true);
@@ -312,7 +377,26 @@ export function AdjustmentForm({ items, onDone }: { items: InvItem[]; onDone: (r
       {rows.map((r, idx) => (
         <fieldset key={r.id} className="space-y-3 rounded-lg border border-line bg-surface p-4">
           <legend className="px-1 text-sm font-medium">Línea {idx + 1}</legend>
-          <ItemSelect id={`ad-item-${r.id}`} items={items} value={r.item_id} error={r.errors.item} onChange={(v) => patch(r.id, { item_id: v })} />
+          <ItemSelect
+            id={`ad-item-${r.id}`}
+            items={items}
+            value={r.item_id}
+            error={r.errors.item}
+            onChange={(v) => {
+              patch(r.id, { item_id: v, lot_id: "", lots: null, errors: {} });
+              if (items.find((i) => String(i.id) === v)?.tracks_lots) loadAdjustRowLots(setRows, r.id, v);
+            }}
+          />
+          {items.find((i) => String(i.id) === r.item_id)?.tracks_lots && (
+            <LotSelect
+              id={`ad-lot-${r.id}`}
+              lots={r.lots}
+              value={r.lot_id}
+              error={r.errors.lot}
+              unit={unitLabel(items.find((i) => String(i.id) === r.item_id)!.stock_unit)}
+              onChange={(v) => patch(r.id, { lot_id: v })}
+            />
+          )}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor={`ad-dir-${r.id}`}>Sentido</Label>
@@ -329,7 +413,7 @@ export function AdjustmentForm({ items, onDone }: { items: InvItem[]; onDone: (r
           {rows.length > 1 && <Button type="button" variant="ghost" onClick={() => setRows((rs) => rs.filter((x) => x.id !== r.id))}>Quitar línea</Button>}
         </fieldset>
       ))}
-      <Button type="button" variant="outline" onClick={() => setRows((rs) => [...rs, { id: nextId(), item_id: "", direction: "loss", quantity: "", total_cost: "", errors: {} }])}>Agregar línea</Button>
+      <Button type="button" variant="outline" onClick={() => setRows((rs) => [...rs, { id: nextId(), item_id: "", direction: "loss", quantity: "", total_cost: "", lot_id: "", lots: null, errors: {} }])}>Agregar línea</Button>
       <div>
         <Label htmlFor="ad-note">Nota (opcional)</Label>
         <Input id="ad-note" className={field} value={note} onChange={(e) => setNote(e.target.value)} />
