@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/ui/page-header'
 import { useCurrentRole } from '@/lib/currentRole'
 import { es } from '@/lib/i18n/es'
 import { getRfqOptions } from '@/lib/rfqApi'
+import { getInventoryOptions } from '@/lib/inventoryApi'
 import { quoteNumberLabel, invoiceNumberLabel, quoteRowKey, moneyTone, MONEY_TONE_CLASS } from '@/lib/listFields'
 
 // Counts follow the quote and invoice status matrices.
@@ -23,6 +24,11 @@ export default function DashboardPage() {
   const { isAdmin } = useCurrentRole()
   // RFQ / P.O card: shown only when the backend switch RFQ_ENABLED is on.
   const [rfqEnabled, setRfqEnabled] = useState(false)
+  // Inventario: fail closed. Hidden unless the switch is on (GET /inventory/options).
+  const [inventoryEnabled, setInventoryEnabled] = useState(false)
+  useEffect(() => {
+    getInventoryOptions().then((o) => setInventoryEnabled(o.enabled === true))
+  }, [])
   useEffect(() => {
     getRfqOptions().then((o) => setRfqEnabled(o.rfq_enabled))
   }, [])
@@ -219,6 +225,22 @@ export default function DashboardPage() {
     }
   ] : []
 
+  // Inventario: top-level module, behind INVENTORY_ENABLED. Not under Materiales or Productos (the quoting catalog).
+  const inventoryModules = inventoryEnabled ? [
+    {
+      name: 'Inventario',
+      description: 'Existencia de materia prima y consumibles',
+      href: '/inventario',
+      icon: (
+        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+          />
+        </svg>
+      )
+    }
+  ] : []
+
   // Admin-only module: one "Ajustes" card that opens /ajustes (Usuarios, Encabezados PDF, Plantillas, Sello, Términos).
   const adminModules = [
     {
@@ -235,7 +257,7 @@ export default function DashboardPage() {
     }
   ]
 
-  const allModules = [...modules, ...purchasingModules, ...(isAdmin ? adminModules : [])]
+  const allModules = [...modules, ...inventoryModules, ...purchasingModules, ...(isAdmin ? adminModules : [])]
 
   return (
     <div className="text-ink">

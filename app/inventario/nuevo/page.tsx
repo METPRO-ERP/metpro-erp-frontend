@@ -1,0 +1,37 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import type { Route } from "next";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
+import { PageHeader } from "@/components/ui/page-header";
+import InventarioGate from "@/components/inventario/InventarioGate";
+import ItemForm from "@/components/inventario/ItemForm";
+import { createInventoryItem } from "@/lib/inventoryApi";
+
+export default function NuevoArticuloPage() {
+  return <InventarioGate>{({ isAdmin }) => (isAdmin ? <Nuevo /> : <p className="p-6 text-sm text-muted">Solo un administrador puede crear artículos.</p>)}</InventarioGate>;
+}
+
+function Nuevo() {
+  const router = useRouter();
+  const [done, setDone] = useState(false);
+  return (
+    <div className="space-y-6 text-ink">
+      <PageHeader title="Nuevo artículo" subtitle="Materia prima o consumible" />
+      <ItemForm
+        submitLabel="Crear artículo"
+        onCancel={() => router.push("/inventario" as Route)}
+        onSubmit={async (input) => {
+          if (done) return;
+          const created = await createInventoryItem(input);
+          setDone(true);
+          toast.success("Artículo creado.");
+          router.push(`/inventario/${created.id}` as Route);
+        }}
+      />
+      <Link href={"/inventario" as Route} className="text-sm underline">Volver al inventario</Link>
+    </div>
+  );
+}
