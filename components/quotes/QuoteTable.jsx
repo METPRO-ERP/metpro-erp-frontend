@@ -100,7 +100,7 @@ export default function QuoteTable({
           chip={<StatusPill status={quote.status} gender="f" />}
           subtitle={quote.client_name}
           fields={[
-            { label: es.cot.colProyecto, value: quote.project_name || '-', wide: true },
+            { label: es.cot.colProyecto, value: <span className='line-clamp-2' title={quote.project_name || undefined}>{quote.project_name || '-'}</span>, wide: true },
             { label: es.cot.colFecha, value: dateOf(quote) },
             { label: es.cot.colMonto, value: amountOf(quote), numeric: true },
           ]}

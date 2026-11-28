@@ -1,5 +1,6 @@
 "use client";
 
+import { PAYMENT_METHODS } from "@/lib/paymentMethods";
 import { businessToday } from "@/lib/dates";
 import { es } from "@/lib/i18n/es";
 import { useState } from "react";
@@ -34,7 +35,7 @@ const [form, setForm] = useState({
 
   if (!open) return null;
 
-  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
 
@@ -99,15 +100,16 @@ const [form, setForm] = useState({
 
         <div>
           <label className="block mb-1 font-medium">{es.fact.metodoPago}</label>
-          <input
-            type="text"
+          <select
             name="method"
             value={form.method}
             onChange={handleChange}
-            className="border p-2 rounded w-full"
-            placeholder="Efectivo, Transferencia, Tarjeta"
+            className="border p-2 rounded w-full bg-surface max-md:h-11"
             required
-          />
+          >
+            <option value="" disabled>Seleccione…</option>
+            {PAYMENT_METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
+          </select>
         </div>
 
         <div>

@@ -16,6 +16,7 @@ import ErrorBanner from '@/components/ui/ErrorBanner'
 import SuppliersPanel from '@/components/suppliers/SuppliersPanel'
 import PaymentTermsFields from '@/components/quotes/PaymentTermsFields'
 import { usePaymentDueEnabled, parseDays } from '@/lib/paymentDue'
+import { CLIENT_DOC_FILTERS, clientIdsWithDocuments, filterClientsByDocuments, clientCountLabel } from '@/lib/clientDocFilter'
 
 export default function ClientsPage() {
   const { isAdmin } = useCurrentRole()
@@ -36,13 +37,27 @@ export default function ClientsPage() {
   // Clientes / Suplidores dropdown. Shown only when the backend switch SUPPLIERS_ENABLED is on.
   const [suppliersEnabled, setSuppliersEnabled] = useState(false)
   const [view, setView] = useState('clientes')
+  const [docFilter, setDocFilter] = useState('all')
+  const [docClientIds, setDocClientIds] = useState(null) // null = could not be derived (filter disabled, never guessed)
   // R4: default payment term on the client. Fields exist only while PAYMENT_DUE_ENABLED is on (fail closed).
   const paymentDueEnabled = usePaymentDueEnabled()
 
   useEffect(() => {
     fetchClients()
+    fetchDocumentClients()
     api.get('/suppliers/options').then((o) => setSuppliersEnabled(o?.suppliers_enabled === true)).catch(() => {})
   }, [])
+
+  // F5: which clients have any quote or invoice. Derived from the existing lists; nothing is stored.
+  const fetchDocumentClients = async () => {
+    const [q, i] = await Promise.allSettled([api.get('/quotes/'), api.get('/invoices/')])
+    if (q.status === 'fulfilled' && i.status === 'fulfilled' && Array.isArray(q.value) && Array.isArray(i.value)) {
+      setDocClientIds(clientIdsWithDocuments(q.value, i.value))
+    } else {
+      setDocClientIds(null)
+      setDocFilter('all')
+    }
+  }
 
   const fetchClients = async () => {
   try {
@@ -157,6 +172,8 @@ export default function ClientsPage() {
       </div>
     )
   }
+
+  const visibleClients = filterClientsByDocuments(clients, docClientIds ?? new Set(), docClientIds === null ? 'all' : docFilter)
 
   return (
     <div className="w-full px-4 lg:px-8 py-8">
@@ -335,16 +352,30 @@ export default function ClientsPage() {
 
       {/* Clients List */}
       <div className='bg-surface rounded-lg shadow overflow-hidden'>
-        <div className='p-4 border-b font-bold'>Lista de Clientes ({clients.length})</div>
+        <div className='flex flex-wrap items-center justify-between gap-3 p-4 border-b'>
+          <div className='font-bold'>Lista de Clientes {clientCountLabel(visibleClients.length, clients.length, docFilter)}</div>
+          <select
+            aria-label='Filtrar clientes por documentos'
+            value={docFilter}
+            disabled={docClientIds === null}
+            onChange={(e) => setDocFilter(e.target.value)}
+            title={docClientIds === null ? 'No se pudo determinar qué clientes tienen documentos.' : undefined}
+            className='rounded border border-line bg-surface p-2 text-sm text-ink max-md:h-11 disabled:cursor-not-allowed disabled:text-muted'
+          >
+            {CLIENT_DOC_FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
+          </select>
+        </div>
 
-        {clients.length === 0 ? (
+        {visibleClients.length === 0 ? (
           <div className='p-8 text-center text-muted'>
-            No hay clientes aún. Agrega uno arriba o importa desde CSV!
+            {clients.length === 0
+              ? 'No hay clientes aún. Agrega uno arriba o importa desde CSV!'
+              : 'Ningún cliente coincide con este filtro.'}
           </div>
         ) : (
           <ResponsiveList
             bare
-            items={clients}
+            items={visibleClients}
             getKey={(client) => client.id}
             renderCard={(client) => (
               <ListCard
@@ -376,7 +407,7 @@ export default function ClientsPage() {
             </thead>
 
             <tbody className={dt.tbody}>
-              {clients.map((client) => (
+              {visibleClients.map((client) => (
                 <tr key={client.id} className={dt.tr}>
                   <td className={dt.tdTrunc} title={client.company_name || undefined}>{client.company_name}</td>
                   <td className={dt.tdTrunc} title={client.contact_name || undefined}>{client.contact_name || '-'}</td>

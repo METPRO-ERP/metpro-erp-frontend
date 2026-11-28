@@ -28,7 +28,7 @@ import { saveBlob } from "@/lib/invoiceDocs";
 import DeliveryPill from "@/components/quotes/DeliveryPill";
 
 const c = es.cond;
-const inputCls = "w-full rounded border border-line bg-surface p-2 text-sm text-ink";
+const inputCls = "w-full rounded border border-line bg-surface p-2 text-sm text-ink max-md:h-11";
 
 function todayLocal(): string {
   const d = new Date();

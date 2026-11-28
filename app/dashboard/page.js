@@ -332,6 +332,7 @@ export default function DashboardPage() {
         <RecentCard title="Cotizaciones Recientes" empty="No hay cotizaciones recientes" rows={recentQuotes.map((q, i) => ({
           key: quoteRowKey(q, i),
           label: quoteNumberLabel(q.quote_number),
+          href: q.quote_id ? `/quotes/${q.quote_id}/view` : undefined,
           text: q.client_name,
           right: localDateEsDO(q.created_at),
         }))} />
@@ -339,6 +340,7 @@ export default function DashboardPage() {
         <RecentCard title="Facturas Recientes" empty="No hay facturas recientes" rows={recentInvoices.map((inv) => ({
           key: inv.id,
           label: invoiceNumberLabel(inv.invoice_number),
+          href: inv.id != null ? `/invoices/${inv.id}` : undefined,
           text: inv.client_name,
           right: localDateEsDO(inv.created_at),
         }))} />
@@ -378,15 +380,24 @@ function RecentCard({ title, empty, rows }) {
       <h2 className="mb-2 text-base font-semibold text-ink">{title}</h2>
       {rows.length === 0 && <p className="text-sm text-muted">{empty}</p>}
       <ul className="divide-y divide-line">
-        {rows.map((r) => (
-          <li key={r.key} className="flex h-10 items-center justify-between gap-3 text-sm">
-            <span className="flex min-w-0 items-center gap-2">
-              {r.label && <span className="shrink-0 font-medium tabular-nums text-ink">{r.label}</span>}
-              <span className="truncate text-ink" title={r.text}>{r.text}</span>
-            </span>
-            <span className={`shrink-0 tabular-nums ${r.rightStrong ? 'text-ink' : 'text-muted'}`}>{r.right}</span>
-          </li>
-        ))}
+        {rows.map((r) => {
+          // A row with a document link keeps the exact row content; the link fills the row. Below md the row is a real 44px.
+          const content = (
+            <>
+              <span className="flex min-w-0 items-center gap-2">
+                {r.label && <span className="shrink-0 font-medium tabular-nums text-ink">{r.label}</span>}
+                <span className="truncate text-ink" title={r.text}>{r.text}</span>
+              </span>
+              <span className={`shrink-0 tabular-nums ${r.rightStrong ? 'text-ink' : 'text-muted'}`}>{r.right}</span>
+            </>
+          )
+          const rowCls = 'flex h-10 items-center justify-between gap-3 text-sm max-md:h-11'
+          return (
+            <li key={r.key}>
+              {r.href ? <Link href={r.href} className={rowCls}>{content}</Link> : <div className={rowCls}>{content}</div>}
+            </li>
+          )
+        })}
       </ul>
     </div>
   )

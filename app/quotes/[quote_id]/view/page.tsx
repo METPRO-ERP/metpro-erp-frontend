@@ -14,12 +14,14 @@ import StatusHistoryLink from "@/components/StatusHistoryLink";
 import { money as libMoney, qty } from "@/lib/money";
 import FullCopyButton from "@/components/FullCopyButton";
 import QuoteDeliveryState from "@/components/quotes/QuoteDeliveryState";
+import { getPdfOptions, UNIT_MAX_LENGTH } from "@/lib/pdfOptions";
 
 
 interface QuoteItem {
   product_name: string;
   quantity: number;
   unit_price: number;
+  unit_of_measure?: string | null;
   discount_type?: string;
   discount_value?: number;
 }
@@ -66,6 +68,11 @@ function itemsSubtotal(items: QuoteItem[]) {
   return items.reduce((sum, i) => sum + i.quantity * i.unit_price, 0);
 }
 
+// Same rule as the PDF (pdf/utils/layout_utils.py show_units): trimmed, capped, blank = no unit.
+function cleanUnit(v: string | null | undefined): string {
+  return (v ?? "").trim().slice(0, UNIT_MAX_LENGTH);
+}
+
 export default function QuotePublicView() {
   const params = useParams();
   const quoteId = params?.quote_id as string;
@@ -73,6 +80,13 @@ export default function QuotePublicView() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [warning, setWarning] = useState<string | null>(null);
+  const [medidas, setMedidas] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    getPdfOptions().then((o) => { if (!cancelled) setMedidas(o.medidas_enabled); });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     if (!quoteId) return;
@@ -151,6 +165,8 @@ export default function QuotePublicView() {
       .filter((dc) => dc.enabled)
       .map((dc) => `${dc.name} (${dc.percentage}%)`),
   ].filter(Boolean) as string[];
+
+  const showUnits = medidas && (quote.items || []).some((i) => cleanUnit(i.unit_of_measure));
 
   return (
     <div className="min-h-screen bg-canvas px-2 py-6 text-ink sm:px-4 sm:py-10 print:bg-white print:py-0">
@@ -234,6 +250,7 @@ export default function QuotePublicView() {
               <ListCard
                 title={<span className="break-words">{item.product_name}</span>}
                 fields={[
+                  ...(showUnits ? [{ label: "Und.", value: cleanUnit(item.unit_of_measure) || "—" }] : []),
                   { label: "Cantidad", value: qty(item.quantity) },
                   { label: es.cot.precioUnit, value: fmt(item.unit_price), numeric: true },
                   { label: es.cot.total, value: <span className="font-medium">{fmt(item.quantity * item.unit_price)}</span>, numeric: true },
@@ -245,6 +262,7 @@ export default function QuotePublicView() {
               <thead className={dt.thead}>
                 <tr>
                   <th className={dt.th}>Descripción</th>
+                  {showUnits && <th className={dt.th}>Und.</th>}
                   <th className={dt.thRight}>Cantidad</th>
                   <th className={dt.thRight}>{es.cot.precioUnit}</th>
                   <th className={dt.thRight}>{es.cot.total}</th>
@@ -256,6 +274,7 @@ export default function QuotePublicView() {
                   return (
                     <tr key={i} className={dt.tr}>
                       <td className="px-4 py-3 text-sm text-ink">{item.product_name}</td>
+                      {showUnits && <td className="px-4 py-3 text-sm text-ink">{cleanUnit(item.unit_of_measure)}</td>}
                       <td className={dt.tdRight}>{qty(item.quantity)}</td>
                       <td className={dt.tdRight}>{fmt(item.unit_price)}</td>
                       <td className={dt.tdRight}>{fmt(lineTotal)}</td>
