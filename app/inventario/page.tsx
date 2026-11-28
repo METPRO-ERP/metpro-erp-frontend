@@ -47,7 +47,12 @@ function Lista({ isAdmin }: { isAdmin: boolean }) {
       <PageHeader
         title="Inventario"
         subtitle="Existencia de materia prima y consumibles"
-        actions={isAdmin ? <Link href={"/inventario/nuevo" as Route} className={buttonVariants({ variant: "default" })}>Nuevo artículo</Link> : undefined}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Link href={"/inventario/movimientos" as Route} className={buttonVariants({ variant: "outline" })}>Movimientos</Link>
+            {isAdmin && <Link href={"/inventario/nuevo" as Route} className={buttonVariants({ variant: "default" })}>Nuevo artículo</Link>}
+          </div>
+        }
       />
 
       <ErrorBanner message={error} onRetry={() => setTick((n) => n + 1)} />

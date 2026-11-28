@@ -15,6 +15,7 @@ import {
   inventoryErrorMessage,
   kindLabel,
   listInventoryMovements,
+  voidMovement,
   MOVEMENT_KIND_LABELS,
   unitLabel,
   updateInventoryItem,
@@ -38,6 +39,30 @@ function Detalle({ isAdmin }: { isAdmin: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [voidingId, setVoidingId] = useState<number | null>(null);
+  const [voidReason, setVoidReason] = useState("");
+  const [voidError, setVoidError] = useState<string | null>(null);
+
+  const doVoid = async (movementId: number) => {
+    setVoidError(null);
+    if (voidReason.trim() === "") {
+      setVoidError("Indique el motivo de la anulación. Es obligatorio.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const r = await voidMovement(movementId, voidReason.trim());
+      toast.success(`Anulado con ${r.label}`);
+      setVoidingId(null);
+      setVoidReason("");
+      setTick((n) => n + 1);
+    } catch (e) {
+      // Refusals (already void, would break stock or value, reversal, opening) surface as their registered message.
+      setVoidError(inventoryErrorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (!Number.isFinite(id)) return;
@@ -179,6 +204,7 @@ function Detalle({ isAdmin }: { isAdmin: boolean }) {
                   <th className={dt.th}>Motivo / nota</th>
                   <th className={dt.thRight}>Valor</th>
                   <th className={dt.th}>Estado</th>
+                  <th className={dt.th}>Acción</th>
                 </tr></thead>
                 <tbody className={dt.tbody}>
                   {movements.map((m) => (
@@ -189,6 +215,24 @@ function Detalle({ isAdmin }: { isAdmin: boolean }) {
                       <td className={dt.tdTrunc} title={m.reason ?? m.note ?? ""}>{m.reason ?? m.note ?? "—"}</td>
                       <td className={dt.tdRight}>{money(m.value)}</td>
                       <td className={dt.td}>{m.voided_at ? "Anulado" : "Vigente"}</td>
+                      <td className={dt.td}>
+                        {!m.voided_at && voidingId !== m.id && (
+                          <Button variant="ghost" onClick={() => { setVoidError(null); setVoidReason(""); setVoidingId(m.id); }}>Anular</Button>
+                        )}
+                        {voidingId === m.id && (
+                          <div className="space-y-2">
+                            <label className="block text-sm">
+                              Motivo (obligatorio)
+                              <input className="mt-1 max-md:h-11 w-full rounded border border-line bg-surface px-3 text-sm" value={voidReason} onChange={(e) => setVoidReason(e.target.value)} />
+                            </label>
+                            {voidError && <p className="text-sm text-red-700">{voidError}</p>}
+                            <div className="flex gap-2">
+                              <Button variant="outline" disabled={busy} onClick={() => doVoid(m.id)}>Confirmar anulación</Button>
+                              <Button variant="ghost" disabled={busy} onClick={() => setVoidingId(null)}>Cancelar</Button>
+                            </div>
+                          </div>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

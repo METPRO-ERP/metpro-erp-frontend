@@ -37,6 +37,7 @@ export default function ItemForm({
           standard_length_ft: initial.standard_length_ft == null ? "" : String(initial.standard_length_ft),
           product_id: initial.product_id == null ? "" : String(initial.product_id),
           notes: initial.notes ?? "",
+          is_dummy: initial.is_dummy,
         }
       : EMPTY_ITEM_FORM
   );
@@ -128,6 +129,12 @@ export default function ItemForm({
         <input type="checkbox" className="h-5 w-5" checked={form.tracks_lots} disabled={editing}
           onChange={(e) => set("tracks_lots", e.target.checked)} />
         Controla por lote (bobinas: referencia de lote y peso)
+      </label>
+
+      <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
+        <input type="checkbox" className="h-5 w-5" checked={form.is_dummy} disabled={editing}
+          onChange={(e) => set("is_dummy", e.target.checked)} />
+        Artículo de prueba (se excluye de la valoración; sus movimientos quedan en el registro)
       </label>
 
       <div>

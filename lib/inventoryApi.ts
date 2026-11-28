@@ -87,6 +87,8 @@ export interface InvItemInput {
   standard_length_ft: number | null;
   product_id: number | null;
   notes: string | null;
+  /** Create only (scope addition, stage 1 ruling): test items for the live test (I-D14). */
+  is_dummy?: boolean;
 }
 
 export interface InvItemPatch {
@@ -223,3 +225,81 @@ export const MOVEMENT_KIND_LABELS: Record<string, string> = {
   void: "Anulación",
   transfer: "Traslado",
 };
+
+// ------------------------------------------------------
+// Movements (Step 2). Each call posts exactly the body the Step 1 API takes. No warehouse is sent:
+// the API defaults it, and the UI never implies a second location (Q8).
+// ------------------------------------------------------
+
+export interface InvMovementResult {
+  id: number;
+  label: string;
+  kind: string;
+  occurred_on: string;
+}
+
+export interface InvLinePreview {
+  sku: string;
+  name: string;
+  stock_unit: InvUnit;
+  kind: InvKind;
+  tracks_lots: boolean;
+  quantity: number;
+  total_cost: number;
+  unit_cost: number;
+  lot_ref: string | null;
+  weight_lb: number | null;
+}
+
+export interface InvOpeningPreview {
+  occurred_on: string;
+  rows: InvLinePreview[];
+  total_value: number;
+}
+
+export const postReceipt = (body: {
+  occurred_on?: string;
+  note?: string | null;
+  lines: Array<{ item_id: number; quantity: number; total_cost: number; lot_ref: string | null; weight_lb: number | null }>;
+}): Promise<InvMovementResult> => api.post("/inventory/receipts", body) as Promise<InvMovementResult>;
+
+export const postIssue = (body: {
+  occurred_on?: string;
+  quote_id: string;
+  project_id?: number | null;
+  note?: string | null;
+  lines: Array<{ item_id: number; quantity: number }>;
+}): Promise<InvMovementResult> => api.post("/inventory/issues", body) as Promise<InvMovementResult>;
+
+export const postAdjustment = (body: {
+  occurred_on?: string;
+  reason: string;
+  note?: string | null;
+  lines: Array<{ item_id: number; quantity: number; total_cost: number | null }>;
+}): Promise<InvMovementResult> => api.post("/inventory/adjustments", body) as Promise<InvMovementResult>;
+
+export const previewOpening = (body: { occurred_on?: string; note?: string | null; rows: Record<string, unknown>[] }): Promise<InvOpeningPreview> =>
+  api.post("/inventory/opening/preview", body) as Promise<InvOpeningPreview>;
+
+export const postOpening = (body: { occurred_on?: string; note?: string | null; rows: Record<string, unknown>[] }): Promise<InvMovementResult> =>
+  api.post("/inventory/opening", body) as Promise<InvMovementResult>;
+
+export const voidMovement = (id: number, reason: string): Promise<InvMovementResult> =>
+  api.post(`/inventory/movements/${id}/void`, { reason }) as Promise<InvMovementResult>;
+
+/** Quote picker source (the job reference an issue requires, I-D9). Only the fields shown are read. */
+export async function listQuotesForPicker(): Promise<Array<{ quote_id: string; label: string }>> {
+  const rows = (await api.get("/quotes/").catch(() => [])) as Array<{ quote_id?: string | null; quote_number?: number | null; project_name?: string | null; client_name?: string | null }>;
+  return (Array.isArray(rows) ? rows : [])
+    .filter((q) => typeof q.quote_id === "string" && q.quote_id !== "")
+    .map((q) => ({
+      quote_id: q.quote_id as string,
+      label: `Q-${q.quote_number ?? "—"}${q.project_name ? ` · ${q.project_name}` : ""}${q.client_name ? ` · ${q.client_name}` : ""}`,
+    }));
+}
+
+/** Project picker (optional job reference, I-D9). */
+export async function listProjectsForPicker(): Promise<Array<{ id: number; label: string }>> {
+  const rows = (await api.get("/projects/").catch(() => [])) as Array<{ id: number; name: string; project_number?: string | null }>;
+  return (Array.isArray(rows) ? rows : []).map((p) => ({ id: p.id, label: `${p.project_number ? `${p.project_number} · ` : ""}${p.name}` }));
+}

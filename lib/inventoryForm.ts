@@ -14,6 +14,7 @@ export interface ItemFormState {
   standard_length_ft: string;
   product_id: string;
   notes: string;
+  is_dummy: boolean;
 }
 
 export type ItemFormErrors = Partial<Record<keyof ItemFormState, string>>;
@@ -27,6 +28,7 @@ export const EMPTY_ITEM_FORM: ItemFormState = {
   standard_length_ft: "",
   product_id: "",
   notes: "",
+  is_dummy: false,
 };
 
 const TWO_DECIMALS = /^\d+(\.\d{1,2})?$/;
@@ -64,5 +66,6 @@ export function toItemInput(f: ItemFormState): InvItemInput {
     standard_length_ft: len.value,
     product_id: f.product_id === "" ? null : Number(f.product_id),
     notes: f.notes.trim() === "" ? null : f.notes.trim(),
+    is_dummy: f.is_dummy,
   };
 }

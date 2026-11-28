@@ -31,7 +31,7 @@ function Nuevo() {
           router.push(`/inventario/${created.id}` as Route);
         }}
       />
-      <Link href={"/inventario" as Route} className="text-sm underline">Volver al inventario</Link>
+      <Link href={"/inventario" as Route} className="hit-44 relative inline-flex items-center text-sm underline">Volver al inventario</Link>
     </div>
   );
 }

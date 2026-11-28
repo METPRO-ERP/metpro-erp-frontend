@@ -146,7 +146,22 @@ ptoken = sql("SELECT public_token FROM quotes WHERE quote_id=%s", (final,))["pub
 proj = sql("SELECT id FROM projects WHERE quote_id=%s", (q1,))["id"]
 
 # QID feeds /quotes/<QID>/edit and /view: a DRAFT, so the editable page (items with Quitar, sticky action bar) is audited.
-out = {"token": TOKEN, "qid": draft, "ptoken": ptoken, "proj": proj, "receipt_invoice": i1, "conduce_invoice": i3,
+# ---- inventory (Step 2 gate): created through the same API routes the UI calls. Switch is on in the gate only.
+inv_tor = call("POST", "/inventory/items", json={"sku": "GATE-TOR", "name": "Tornillo gate", "kind": "consumable", "stock_unit": "Unidad",
+               "tracks_lots": False, "standard_length_ft": None, "product_id": None, "notes": None, "is_dummy": False})["id"]
+inv_bob = call("POST", "/inventory/items", json={"sku": "GATE-BOB", "name": "Bobina gate A36", "kind": "raw_material", "stock_unit": "Ft",
+               "tracks_lots": True, "standard_length_ft": None, "product_id": None, "notes": None, "is_dummy": False})["id"]
+inv_dum = call("POST", "/inventory/items", json={"sku": "GATE-DUM", "name": "Articulo de prueba gate", "kind": "consumable", "stock_unit": "Unidad",
+               "tracks_lots": False, "standard_length_ft": None, "product_id": None, "notes": None, "is_dummy": True})["id"]
+call("POST", "/inventory/opening", json={"rows": [
+    {"sku": "GATE-TOR", "name": "Tornillo gate", "kind": "consumable", "stock_unit": "Unidad", "tracks_lots": False, "standard_length_ft": None,
+     "quantity": 200, "total_cost": 2500.0, "lot_ref": None, "weight_lb": None},
+    {"sku": "GATE-BOB", "name": "Bobina gate A36", "kind": "raw_material", "stock_unit": "Ft", "tracks_lots": True, "standard_length_ft": None,
+     "quantity": 300, "total_cost": 9000.0, "lot_ref": "B-GATE-1", "weight_lb": 700}]})
+call("POST", "/inventory/issues", json={"quote_id": open_a, "lines": [{"item_id": inv_tor, "quantity": 20}]})
+call("POST", "/inventory/receipts", json={"lines": [{"item_id": inv_dum, "quantity": 5, "total_cost": 50.0, "lot_ref": None, "weight_lb": None}]})
+
+out = {"inv_item": inv_tor, "token": TOKEN, "qid": draft, "ptoken": ptoken, "proj": proj, "receipt_invoice": i1, "conduce_invoice": i3,
        "invoices": [i1, i2, i3] + aged, "quotes": {"draft": draft, "final": final, "open_a": open_a, "open_b": open_b}}
 with open(os.environ["GATE_SEED_OUT"], "w") as fh:
     json.dump(out, fh)

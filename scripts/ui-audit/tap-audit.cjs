@@ -14,7 +14,8 @@ if (!TOKEN) { console.error("TOKEN required"); process.exit(2); }
 const routes = ["/ajustes","/clients","/compras","/compras/po/new","/compras/rfq/new","/configuracion/encabezado","/configuracion/fiscal",
   "/configuracion/sello","/configuracion/terminos","/contacts/2","/dashboard","/expenses","/invoices/2","/invoices","/login","/products","/proyectos",
   "/proyectos/" + PROJ, PT && "/q/" + PT, QID && "/quotes/" + QID + "/edit", QID && "/quotes/" + QID + "/view", "/quotes/estimate","/quotes/new",
-  "/quotes/new/take-off","/quotes","/reports","/template-packs/new","/template-packs","/users/create","/users"].filter(Boolean);
+  "/quotes/new/take-off","/quotes","/reports","/template-packs/new","/template-packs","/users/create","/users",
+  "/inventario","/inventario/movimientos","/inventario/nuevo", process.env.INV_ITEM && "/inventario/" + process.env.INV_ITEM].filter(Boolean);
 const probe = (arg) => {
   const mode = arg.mode, scoped = arg.scoped;
   const vis = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none"; };
@@ -76,6 +77,10 @@ const probe = (arg) => {
     }
     // View states reached by a click (R2: the "Vencidas" view on the invoices list).
     const states = [
+      // Inventario forms: tabs of the movements page (admin sees all four; the audit token is admin).
+      ["inventario:entrada", async () => { await p.goto(BASE + "/inventario/movimientos", { waitUntil: "networkidle", timeout: 90000 }); await p.click('button:has-text("Entrada")'); await p.waitForTimeout(500); }],
+      ["inventario:ajuste", async () => { await p.goto(BASE + "/inventario/movimientos", { waitUntil: "networkidle", timeout: 90000 }); await p.click('button:has-text("Ajuste")'); await p.waitForTimeout(500); }],
+      ["inventario:inicial", async () => { await p.goto(BASE + "/inventario/movimientos", { waitUntil: "networkidle", timeout: 90000 }); await p.click('button:has-text("Carga inicial")'); await p.waitForTimeout(500); }],
       ["invoices:vencidas", async () => { await p.goto(BASE + "/invoices", { waitUntil: "networkidle", timeout: 90000 }); await p.click('button:has-text("Vencidas")'); await p.waitForSelector('[data-testid="ageing-strip"]', { timeout: 30000 }); await p.waitForTimeout(500); }],
     ];
     // R3: the Recibo button in the payment history (needs RECEIPT_INVOICE = an invoice id with a receipt-ready payment and RECEIPT_ENABLED on).
