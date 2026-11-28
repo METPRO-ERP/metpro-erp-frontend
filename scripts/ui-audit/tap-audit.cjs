@@ -83,6 +83,15 @@ const probe = (arg) => {
       ["inventario:inicial", async () => { await p.goto(BASE + "/inventario/movimientos", { waitUntil: "networkidle", timeout: 90000 }); await p.click('button:has-text("Carga inicial")'); await p.waitForTimeout(500); }],
       ["invoices:vencidas", async () => { await p.goto(BASE + "/invoices", { waitUntil: "networkidle", timeout: 90000 }); await p.click('button:has-text("Vencidas")'); await p.waitForSelector('[data-testid="ageing-strip"]', { timeout: 30000 }); await p.waitForTimeout(500); }],
     ];
+    // Lot picker (I-D5): the seed's lot item GATE-BOB (lot B-GATE-1) on the issue and adjustment forms. The picker is rendered only for a lot item.
+    const selectLotItem = async (prefix) => {
+      const sel = p.locator(`select[id^="${prefix}-item-"]`).first();
+      await sel.selectOption(await sel.locator("option", { hasText: "GATE-BOB" }).getAttribute("value"));
+      await p.locator(`select[id^="${prefix}-lot-"]`).first().waitFor({ timeout: 15000 });
+      await p.waitForTimeout(300);
+    };
+    states.push(["inventario:salida-lote", async () => { await p.goto(BASE + "/inventario/movimientos", { waitUntil: "networkidle", timeout: 90000 }); await selectLotItem("is"); }]);
+    states.push(["inventario:ajuste-lote", async () => { await p.goto(BASE + "/inventario/movimientos", { waitUntil: "networkidle", timeout: 90000 }); await p.click('button:has-text("Ajuste")'); await selectLotItem("ad"); }]);
     // R3: the Recibo button in the payment history (needs RECEIPT_INVOICE = an invoice id with a receipt-ready payment and RECEIPT_ENABLED on).
     // The payment history renders cards (below md) and a table (md+) at once; wait for the visible Recibo, not the first in the DOM.
     if (process.env.RECEIPT_INVOICE) states.push(["invoice:recibo", async () => { await p.goto(BASE + "/invoices/" + process.env.RECEIPT_INVOICE, { waitUntil: "networkidle", timeout: 90000 }); await p.locator('button:has-text("Recibo")').filter({ visible: true }).first().waitFor({ timeout: 30000 }); await p.waitForTimeout(500); }]);
@@ -96,6 +105,65 @@ const probe = (arg) => {
         out["state " + name + "@" + vn] = r;
         if (touch) fail += r.miss.length + r.neighbour.length; else fail += r.desktopLeak.length;
       } catch (e) { out["state " + name + "@" + vn] = { err: e.message.slice(0, 100) }; fail++; }
+    }
+    // Lot picker, end to end (360 pass only): options render with available quantities, an over-lot line is refused in the form,
+    // and a line completed against the named lot moves that lot's balance by exactly the quantity (read back from the API).
+    if (touch) {
+      const L = { checks: {} };
+      const api = process.env.GATE_API || "http://localhost:" + (process.env.GATE_API_PORT || "8100");
+      const lotAvail = async (itemId) => {
+        const res = await p.request.get(`${api}/inventory/items/${itemId}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
+        const body = await res.json().catch(() => null);
+        const d = body && body.data !== undefined ? body.data : body; // the API wraps the payload in { data }
+        if (!res.ok() || !d || !Array.isArray(d.lots)) throw new Error(`item detail ${res.status()} for item ${itemId}: ${JSON.stringify(d).slice(0, 120)}`);
+        const lot = d.lots.find((l) => l.lot_ref === "B-GATE-1");
+        if (!lot) throw new Error("lot B-GATE-1 not in item detail");
+        return lot.available_quantity;
+      };
+      try {
+        await p.goto(BASE + "/inventario/movimientos", { waitUntil: "networkidle", timeout: 90000 });
+        const isItem = p.locator('select[id^="is-item-"]').first();
+        const itemId = await isItem.locator("option", { hasText: "GATE-BOB" }).getAttribute("value");
+        await isItem.selectOption(itemId);
+        const isLot = p.locator('select[id^="is-lot-"]').first();
+        await isLot.waitFor({ timeout: 15000 });
+        L.issueLotOptions = await isLot.locator("option").allTextContents();
+        L.checks.issueOptionsShowAvailable = L.issueLotOptions.some((t) => /B-GATE-1 · disponible \d+/.test(t));
+        await isLot.selectOption(await isLot.locator("option", { hasText: "B-GATE-1" }).getAttribute("value"));
+        await p.locator('input[id^="is-qty-"]').first().fill("100000");
+        await p.locator("#is-quote").selectOption(await p.locator("#is-quote option").nth(1).getAttribute("value"));
+        await p.getByRole("button", { name: "Registrar salida" }).click();
+        await p.getByText("Supera la existencia del lote").first().waitFor({ timeout: 10000 });
+        L.checks.overLotRefusedInForm = true;
+        const before = await lotAvail(itemId);
+        await p.locator('input[id^="is-qty-"]').first().fill("10");
+        await p.getByRole("button", { name: "Registrar salida" }).click();
+        await p.getByText("Salida registrada").first().waitFor({ timeout: 20000 });
+        const after = await lotAvail(itemId);
+        L.issue = { before, after };
+        L.checks.issueMovedNamedLotBy10 = before !== null && after === before - 10;
+
+        await p.locator("button", { hasText: /^Ajuste$/ }).click();
+        const adItem = p.locator('select[id^="ad-item-"]').first();
+        await adItem.selectOption(itemId);
+        const adLot = p.locator('select[id^="ad-lot-"]').first();
+        await adLot.waitFor({ timeout: 15000 });
+        L.adjustLotOptions = await adLot.locator("option").allTextContents();
+        L.checks.adjustOptionsShowAvailable = L.adjustLotOptions.some((t) => /B-GATE-1 · disponible \d+/.test(t));
+        await adLot.selectOption(await adLot.locator("option", { hasText: "B-GATE-1" }).getAttribute("value"));
+        await p.locator('select[id^="ad-dir-"]').first().selectOption("loss");
+        await p.locator('input[id^="ad-qty-"]').first().fill("5");
+        await p.locator("#ad-reason").fill("Prueba gate: conteo");
+        const b2 = await lotAvail(itemId);
+        await p.getByRole("button", { name: "Registrar ajuste" }).click();
+        await p.getByText("Ajuste registrado").first().waitFor({ timeout: 20000 });
+        const a2 = await lotAvail(itemId);
+        L.adjust = { before: b2, after: a2 };
+        L.checks.adjustMovedNamedLotBy5 = b2 !== null && a2 === b2 - 5;
+      } catch (e) { L.err = e.message.slice(0, 160); }
+      L.pass = !L.err && Object.values(L.checks).every(Boolean);
+      out["lot-picker"] = L;
+      if (!L.pass) fail++;
     }
     // Dialogs: probe only the controls inside the open dialog.
     const go = async (path) => { await p.goto(BASE + path, { waitUntil: "networkidle" }); await p.waitForTimeout(500); };
