@@ -457,3 +457,11 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - HTTP 5xx, last 1h: 0.00% (0 of 109 requests).
 - Rollback: connect-service-source pinned to a4092d0 (previous deployment 549496e8). SQL rollback only while no item drives stock and no exception exists.
 - Sam production check: pending.
+
+## Invoice-linked stock addendum — Stage 1 LAND (2026-11-28)
+- Backend main fast-forwarded 9231af3 -> f15c2f3 (feat/invoice-link-addendum), pushed.
+- Merged tree suite: 1,827 passed, 23 skipped, 0 failed. Goldens untouched. First run invalid (Postgres dropped mid-run); clean rerun is the evidence.
+- No Railway deployment fired from the push: latest stays dd3b8016 (SUCCESS, 9231af3).
+- Scope: movement list source_type/source_id; options invoice_link; flag writes refused FEATURE_DISABLED while switch off.
+- Switch INVENTORY_INVOICE_LINK_ENABLED: absent.
+- Rollback: redeploy 9231af3 pinned (dd3b8016).
