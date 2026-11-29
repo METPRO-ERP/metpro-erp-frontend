@@ -947,3 +947,51 @@ Plantillas: vea el capítulo 13.
 | "Aún no hay un sello cargado." | Suba un sello con **Subir sello**. |
 
 ---
+
+## 15. Preguntas frecuentes y errores comunes
+
+### Preguntas frecuentes
+
+¿Por qué no veo un módulo?
+- Su rol no tiene acceso. Pida acceso a un administrador.
+
+¿Puedo borrar una factura con NCF?
+- No. Use **Anular**. El NCF se conserva.
+
+¿El recibo es una factura?
+- No. El recibo no es un documento fiscal.
+
+¿Por qué no puedo editar una cotización?
+- Solo las cotizaciones en **Borrador** se pueden editar. Use **Duplicar** para hacer cambios.
+
+¿Por qué el conduce no muestra precios?
+- El conduce documenta la entrega física. No lleva pagos ni montos.
+
+¿Puedo tener existencias negativas en inventario?
+- No. [No verificado: confirmar el mensaje exacto en la aplicación.]
+
+### Errores comunes
+
+| Mensaje | Qué significa | Qué hacer |
+|---|---|---|
+| "Su sesión expiró. Inicie sesión nuevamente." | La sesión terminó. | Inicie sesión otra vez. |
+| "Error al iniciar sesión" | El usuario o la contraseña no son válidos. | Revise los datos. |
+| "La cuenta está deshabilitada" | La cuenta está desactivada. | Avise a un administrador. |
+| "Permisos insuficientes" | Su rol no puede hacer la acción. | Pida la acción a un administrador. |
+| "Esta sección es solo para administradores." | Solo administradores tienen acceso. | Pida acceso a un administrador. |
+| "Error al cargar ..." | El sistema no pudo cargar los datos. | Recargue la página. |
+| "Error: ..." | Ocurrió un error al guardar. | Repita la acción. Si el error continúa, avise a un administrador. |
+
+### Glosario
+
+| Término | Significado |
+|---|---|
+| Borrador | Documento que aún puede editarse. |
+| Final | Documento bloqueado y listo para enviar. |
+| NCF | Número de comprobante fiscal. |
+| Conduce | Documento de entrega física. No tiene montos. |
+| RFQ | Solicitud de cotización a un suplidor. |
+| Recibo | Comprobante de un pago. No es un documento fiscal. |
+| Anular | Dejar sin efecto un documento o un movimiento, conservando su registro. |
+
+---
