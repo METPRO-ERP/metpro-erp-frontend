@@ -624,7 +624,7 @@ Es el registro de los gastos operativos de la empresa. Permite filtrarlos y expo
 
 ### Quién lo puede usar
 
-Todos los usuarios con sesión iniciada. [No verificado: confirmar si algún rol tiene restricciones en la aplicación.]
+Agregar y editar gastos: cualquier usuario con sesión iniciada. Eliminar un gasto: solo administradores.
 
 ### Paso a paso
 
@@ -644,14 +644,14 @@ Exportar gastos:
 1. Presione **Exportar CSV**.
 2. Si no hay gastos en el filtro, el sistema muestra: "No hay gastos para exportar".
 
-Eliminar un gasto:
+Eliminar un gasto (solo administradores):
 
 1. Presione **Eliminar** en el gasto.
 2. Confirme. El sistema muestra: "¿Eliminar este gasto?"
 
 ### Reglas que no se pueden romper
 
-- Un gasto eliminado no se recupera desde el sistema. [No verificado: confirmar si la eliminación es permanente.]
+- Eliminar un gasto es permanente. No se puede recuperar desde el sistema.
 
 ### Errores comunes y qué hacer
 
