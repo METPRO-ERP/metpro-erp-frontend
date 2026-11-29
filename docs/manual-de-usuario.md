@@ -980,7 +980,7 @@ Plantillas: vea el capítulo 13.
 - El conduce documenta la entrega física. No lleva pagos ni montos.
 
 ¿Puedo tener existencias negativas en inventario?
-- No. [No verificado: confirmar el mensaje exacto en la aplicación.]
+- No. Si una salida supera la existencia, el sistema la rechaza con el mensaje: "No hay existencia suficiente."
 
 ### Errores comunes
 
