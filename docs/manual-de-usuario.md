@@ -286,3 +286,87 @@ Eliminar un producto:
 | "Error: ..." al guardar | Revise que **Nombre del producto** y **Precio unitario** estén completos. |
 
 ---
+
+---
+
+## 5. Cotizaciones
+
+### Qué es
+
+Es el documento de precio que se envía al cliente. Una cotización pasa por estados. Cuando se aprueba, puede convertirse en factura.
+
+[Captura: pantalla Cotizaciones]
+
+### Quién lo puede usar
+
+Todos los usuarios para crear, editar y ver cotizaciones. Aprobar, rechazar y convertir en factura están reservados a administradores y superadministradores.
+
+### Paso a paso
+
+Crear una cotización:
+
+1. Entre a **Cotizaciones** y presione **Nueva cotización**.
+2. En **1. Cliente y contacto**, elija el cliente y el contacto.
+3. En **2. Plantilla**, elija una plantilla. Si no necesita plantilla, use la opción **Cotización sin plantilla**.
+4. Agregue los artículos. Puede tomarlos del catálogo de **Productos** o agregarlos a mano.
+5. Si necesita descuento, use **Descuento**. Elija **Tipo de descuento** y escriba el **Valor del descuento**. Use **Sin descuento** si no aplica.
+6. Use **Guardar borrador** para guardar sin finalizar.
+
+Finalizar una cotización:
+
+1. Revise la cotización. Revise la fecha **Válida hasta**.
+2. Finalícela. La cotización pasa a **Final**.
+3. Al finalizar, los artículos y cargos se bloquean. El sistema crea un enlace público.
+
+Vista previa y descarga:
+
+1. Presione **Vista previa PDF** para ver el documento.
+2. Presione **Descargar PDF** para guardarlo.
+
+Duplicar una cotización:
+
+1. Presione **Duplicar**.
+2. Elija **Mismo cliente y contacto** u **Otro cliente**.
+3. El sistema crea un borrador nuevo con los mismos artículos y precios. La cotización original no cambia.
+
+Aprobar, rechazar y convertir (administrador):
+
+1. Presione **Aprobar cotización** o **Rechazar cotización**.
+2. Para facturar una cotización aprobada, presione **Convertir en factura**. El sistema muestra: "¿Convertir la cotización ... en factura? Esta acción no se puede deshacer."
+3. Cuando la cotización ya tiene factura, aparece **Ver factura**.
+
+Eliminar una cotización:
+
+1. Presione **Eliminar**.
+2. Confirme. Si la cotización ya fue convertida, el sistema advierte: "Al eliminar esta cotización también se eliminará la factura asociada. Esta acción no se puede deshacer."
+
+Estados de la cotización:
+
+| Estado (en pantalla) | Significado |
+|---|---|
+| Borrador | Puede editarse. |
+| Final | Bloqueada. Tiene enlace público. |
+| Enviada | Ya se envió al cliente. |
+| Aprobada | Aprobada. Puede convertirse en factura. |
+| Rechazada | Rechazada. No se puede reabrir. |
+| Facturada | Ya tiene factura. |
+
+### Reglas que no se pueden romper
+
+- Solo las cotizaciones en **Borrador** se pueden editar. El sistema muestra: "Solo las cotizaciones en Borrador se pueden editar."
+- Una cotización rechazada no se puede reabrir. Para rehacerla, use **Duplicar**.
+- Una cotización finalizada tiene los artículos y cargos bloqueados.
+- Convertir en factura no se puede deshacer.
+- [No verificado: al eliminar una cotización con factura se elimina la factura. Si esa factura tiene NCF, la regla de la factura con NCF debe prevalecer. Confirmar en la aplicación antes de publicar.]
+
+### Errores comunes y qué hacer
+
+| Mensaje o situación | Qué hacer |
+|---|---|
+| "Solo las cotizaciones en Borrador se pueden editar." | Duplique la cotización para hacer cambios. |
+| "Seleccione un cliente" | Elija un cliente antes de guardar. |
+| "Esa fecha ya pasó. La cotización quedaría vencida." | Cambie la fecha **Válida hasta**. |
+| "Error al guardar la cotización. Intente de nuevo." | Repita la acción. Si el error continúa, avise a un administrador. |
+| "Un producto de esta cotización ya no existe. Quítelo e intente de nuevo." | Quite el producto de la lista de artículos y guarde. |
+
+---
