@@ -1,0 +1,96 @@
+# D10 Option A: UI tap-target gate in CI. Runs scripts/ui-audit/gate.sh (npm run ui:gate).
+# Fails when controlsWithoutZone > 0 or a REQUIRED-OPEN dialog stays unopened (gate-check.cjs).
+# Throwaway values only: the Postgres service and every secret the gate uses are generated here.
+# No production credentials, no Railway, no deploy step. ci.yml is unchanged.
+name: ui-gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ui-gate:
+    name: ui:gate (tap-target + dialogs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      PLAYWRIGHT_VERSION: "1.65.1"
+    steps:
+      - name: Checkout frontend
+        uses: actions/checkout@v4
+
+      - name: Checkout backend (read-only token)
+        uses: actions/checkout@v4
+        with:
+          repository: METPRO-ERP/metpro-erp-backend-v2
+          token: ${{ secrets.BACKEND_REPO_TOKEN }}
+          path: backend
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Install psql 16 client (PGDG repository)
+        run: |
+          . /etc/os-release
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-16
+          # Runner images ship other PostgreSQL client versions. pg_wrapper runs the NEWEST installed one for plain psql,
+          # so every other versioned client is removed. postgresql-client-common is not a versioned client and is kept.
+          others=$(dpkg -l 'postgresql-client-*' | awk '/^ii/{print $2}' | grep -E '^postgresql-client-[0-9]+$' | grep -v -x 'postgresql-client-16' || true)
+          if [ -n "$others" ]; then echo "removing other client versions: $others"; sudo apt-get remove -y $others; fi
+          echo "installed PostgreSQL binary versions:"; ls /usr/lib/postgresql
+          [ "$(ls /usr/lib/postgresql)" = "16" ] || { echo "more than one PostgreSQL version remains"; exit 1; }
+          psql --version
+          psql --version | grep -q "psql (PostgreSQL) 16\." || { echo "psql is not version 16"; exit 1; }
+
+      - name: Install Playwright (pinned) and Chromium
+        run: |
+          npm install -g playwright@${PLAYWRIGHT_VERSION}
+          playwright install --with-deps chromium
+
+      - name: Run ui:gate
+        env:
+          BACKEND_DIR: ${{ github.workspace }}/backend
+          BACKEND_PY: python
+          PGURL_ADMIN: postgresql://postgres:postgres@localhost:5432/postgres
+        run: npm run ui:gate
