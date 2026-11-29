@@ -20,6 +20,7 @@ import InvoiceDocPreviewModal from "@/components/invoices/InvoiceDocPreviewModal
 import { type InvoiceDocKind } from "@/lib/invoiceDocs";
 import ConducePanel from "@/components/invoices/ConducePanel";
 import DueDatePanel from "@/components/invoices/DueDatePanel";
+import { InvoiceStockExceptionsPanel } from "@/components/inventario/StockExceptions";
 import { ResponsiveList, ListCard } from "@/components/ui/responsive-list";
 import { dt } from "@/components/ui/data-table";
 import { getConduceOptions } from "@/lib/conduceApi";
@@ -401,6 +402,8 @@ export default function InvoiceDetailPage() {
         </div>
 
         {conduceLedger && <ConducePanel invoiceId={invoiceId} isAdmin={isAdmin} />}
+
+        <InvoiceStockExceptionsPanel invoiceId={invoiceId} />
 
         <div>
           <h2 className="text-xl font-semibold mb-3">Historial de Pagos</h2>

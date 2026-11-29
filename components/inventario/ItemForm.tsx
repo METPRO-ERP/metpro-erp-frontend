@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import ErrorBanner from "@/components/ui/ErrorBanner";
 import { INV_KINDS, INV_UNITS, listProductsForLink, inventoryErrorMessage, type InvItem, type InvItemInput } from "@/lib/inventoryApi";
+import { flagAvailability, FLAG_LABEL } from "@/lib/inventoryFlag";
 import { EMPTY_ITEM_FORM, toItemInput, validateItemForm, type ItemFormErrors, type ItemFormState } from "@/lib/inventoryForm";
 
 const field = "max-md:h-11 w-full rounded border border-line bg-surface px-3 text-sm text-ink";
@@ -13,17 +14,20 @@ const field = "max-md:h-11 w-full rounded border border-line bg-surface px-3 tex
 /**
  * Create or edit an item. Identity fields (sku, kind, unit, lot tracking) are frozen once an item has movements
  * (backend ItemPatch). Edit shows them read-only.
+ * invoiceLink (switch state from the gate): when false, the invoice flag control is not rendered at all.
  */
 export default function ItemForm({
   initial,
   onSubmit,
   onCancel,
   submitLabel,
+  invoiceLink = false,
 }: {
   initial?: InvItem;
   onSubmit: (input: InvItemInput) => Promise<void>;
   onCancel: () => void;
   submitLabel: string;
+  invoiceLink?: boolean;
 }) {
   const editing = Boolean(initial);
   const [form, setForm] = useState<ItemFormState>(() =>
@@ -38,6 +42,7 @@ export default function ItemForm({
           product_id: initial.product_id == null ? "" : String(initial.product_id),
           notes: initial.notes ?? "",
           is_dummy: initial.is_dummy,
+          drives_invoice_stock: initial.drives_invoice_stock === true,
         }
       : EMPTY_ITEM_FORM
   );
@@ -64,7 +69,7 @@ export default function ItemForm({
     setErrors(errs);
     setServerError(null);
     if (Object.keys(errs).length > 0) return;
-    const input = toItemInput(form);
+    const input = toItemInput(form, invoiceLink);
     setSaving(true);
     try {
       await onSubmit(input);
@@ -136,6 +141,28 @@ export default function ItemForm({
           onChange={(e) => set("is_dummy", e.target.checked)} />
         Artículo de prueba (se excluye de la valoración; sus movimientos quedan en el registro)
       </label>
+
+      {invoiceLink && (() => {
+        const avail = flagAvailability({
+          product_id: form.product_id === "" ? null : Number(form.product_id),
+          tracks_lots: form.tracks_lots,
+          is_active: initial ? initial.is_active : true,
+        });
+        // A checked flag stays clearable even when it no longer qualifies; setting it needs a qualifying item.
+        const disabled = !avail.available && !form.drives_invoice_stock;
+        return (
+          <div className="space-y-1">
+            <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
+              <input type="checkbox" className="h-5 w-5" checked={form.drives_invoice_stock} disabled={disabled}
+                onChange={(e) => set("drives_invoice_stock", e.target.checked)} />
+              {FLAG_LABEL}
+            </label>
+            {!avail.available && (
+              <p className="text-sm text-muted" data-testid="inv-flag-reason">{avail.reason}</p>
+            )}
+          </div>
+        );
+      })()}
 
       <div>
         <Label htmlFor="inv-notes">Notas (opcional)</Label>

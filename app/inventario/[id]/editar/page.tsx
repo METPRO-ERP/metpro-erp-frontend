@@ -11,10 +11,10 @@ import ItemForm from "@/components/inventario/ItemForm";
 import { getInventoryItem, inventoryErrorMessage, updateInventoryItem, type InvItem } from "@/lib/inventoryApi";
 
 export default function EditarArticuloPage() {
-  return <InventarioGate>{({ isAdmin }) => (isAdmin ? <Editar /> : <p className="p-6 text-sm text-muted">Solo un administrador puede editar artículos.</p>)}</InventarioGate>;
+  return <InventarioGate>{({ isAdmin, invoiceLink }) => (isAdmin ? <Editar invoiceLink={invoiceLink} /> : <p className="p-6 text-sm text-muted">Solo un administrador puede editar artículos.</p>)}</InventarioGate>;
 }
 
-function Editar() {
+function Editar({ invoiceLink }: { invoiceLink: boolean }) {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const id = Number(params.id);
@@ -43,6 +43,7 @@ function Editar() {
       <PageHeader title="Editar artículo" subtitle={`${item.sku} · el código, el tipo y la unidad no se cambian`} />
       <ItemForm
         initial={item}
+        invoiceLink={invoiceLink}
         submitLabel="Guardar cambios"
         onCancel={() => router.push(`/inventario/${id}` as Route)}
         onSubmit={async (input) => {
@@ -52,6 +53,10 @@ function Editar() {
             notes: input.notes,
             standard_length_ft: input.standard_length_ft,
             product_id: input.product_id,
+            // Sent only while the switch is on, and only when the flag actually changes.
+            ...(invoiceLink && input.drives_invoice_stock !== undefined && input.drives_invoice_stock !== (item.drives_invoice_stock === true)
+              ? { drives_invoice_stock: input.drives_invoice_stock }
+              : {}),
           });
           toast.success("Artículo actualizado.");
           router.push(`/inventario/${id}` as Route);
