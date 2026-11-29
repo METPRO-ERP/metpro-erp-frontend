@@ -432,3 +432,19 @@ Not in this step: landing, applying the migration to production, deploying, the 
     union all select 'tbl|'||tablename||'|rls='||rowsecurity from pg_tables where schemaname='public' and tablename <> 'inv_stock_exceptions'
   ) s;
 - Acceptance: accepted on additive-only migration file + exact read-back + unchanged row counts. Not a silent pass; hash is a new baseline, not a comparison.
+
+## Invoice-linked stock — Stage 2 APPLY (2026-11-28)
+- Migration 2026_11_29_invoice_link applied to qbyectandmkdmajzolzb (Supabase apply_migration). Source: migrations/2026-11-29_invoice_link.sql at 9231af3.
+- Read-back: inv_items.drives_invoice_stock present; CHECK matches file; unique index inv_items_one_driver_per_product present; inv_stock_exceptions present, RLS on, 0 rows.
+- Row counts unchanged: quotes 31, invoices 15, inv_items 1, inv_movements 4.
+- Catalog hash: NOT REPRODUCIBLE against the pre-apply baseline (cd224779a344dfed2bf33a3551cfa505; its query was not retained).
+- New baseline recorded: 226dd492bd9f3976d05aa8264809676e over 934 objects, excluding the new objects. Query (execute_sql, project qbyectandmkdmajzolzb):
+  select md5(string_agg(x, E'\n' order by x)) as catalog_hash, count(*) as objects from (
+    select 'col|'||c.table_name||'|'||c.column_name||'|'||c.data_type||'|'||c.is_nullable||'|'||coalesce(c.column_default,'') from information_schema.columns c where c.table_schema='public' and not (c.table_name='inv_items' and c.column_name='drives_invoice_stock')
+    union all select 'con|'||conrelid::regclass::text||'|'||conname||'|'||pg_get_constraintdef(oid) from pg_constraint where connamespace='public'::regnamespace and conname <> 'inv_items_drives_invoice_stock_check' and conrelid::regclass::text <> 'inv_stock_exceptions'
+    union all select 'idx|'||indexdef from pg_indexes where schemaname='public' and indexname not in ('inv_items_one_driver_per_product','inv_stock_exc_invoice_idx','inv_stock_exc_open_idx')
+    union all select 'trg|'||tgrelid::regclass::text||'|'||tgname from pg_trigger where not tgisinternal and tgrelid::regclass::text <> 'inv_stock_exceptions'
+    union all select 'fn|'||p.proname||'|'||md5(p.prosrc) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname <> 'inv_stock_exceptions_guard'
+    union all select 'tbl|'||tablename||'|rls='||rowsecurity from pg_tables where schemaname='public' and tablename <> 'inv_stock_exceptions'
+  ) s;
+- Acceptance: accepted on additive-only migration file + exact read-back + unchanged row counts. Not a silent pass; hash is a new baseline, not a comparison.
