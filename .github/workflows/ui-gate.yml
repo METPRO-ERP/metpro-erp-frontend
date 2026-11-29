@@ -1,0 +1,84 @@
+# D10 Option A: UI tap-target gate in CI. Runs scripts/ui-audit/gate.sh (npm run ui:gate).
+# Fails when controlsWithoutZone > 0 or a REQUIRED-OPEN dialog stays unopened (gate-check.cjs).
+# Throwaway values only: the Postgres service and every secret the gate uses are generated here.
+# No production credentials, no Railway, no deploy step. ci.yml is unchanged.
+name: ui-gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ui-gate:
+    name: ui:gate (tap-target + dialogs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      PLAYWRIGHT_VERSION: "1.65.1"
+    steps:
+      - name: Checkout frontend
+        uses: actions/checkout@v4
+
+      - name: Checkout backend (read-only token)
+        uses: actions/checkout@v4
+        with:
+          repository: METPRO-ERP/metpro-erp-backend-v2
+          token: ${{ secrets.BACKEND_REPO_TOKEN }}
+          path: backend
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Install psql client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-16
+
+      - name: Install Playwright (pinned) and Chromium
+        run: |
+          npm install -g playwright@${PLAYWRIGHT_VERSION}
+          playwright install --with-deps chromium
+
+      - name: Run ui:gate
+        env:
+          BACKEND_DIR: ${{ github.workspace }}/backend
+          BACKEND_PY: python
+          PGURL_ADMIN: postgresql://postgres:postgres@localhost:5432/postgres
+        run: npm run ui:gate
