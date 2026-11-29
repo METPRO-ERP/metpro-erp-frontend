@@ -601,3 +601,52 @@ Nota: Órdenes de trabajo, materiales y tareas aparecen en el sistema como "Pró
 | "Proyecto no encontrado" | El proyecto ya no existe. Vuelva a la lista. |
 
 ---
+
+## 9. Gastos
+
+### Qué es
+
+Es el registro de los gastos operativos de la empresa. Permite filtrarlos y exportarlos a un archivo CSV.
+
+[Captura: pantalla Gastos]
+
+### Quién lo puede usar
+
+Todos los usuarios con sesión iniciada. [No verificado: confirmar si algún rol tiene restricciones en la aplicación.]
+
+### Paso a paso
+
+Agregar un gasto:
+
+1. Entre a **Gastos** y presione **Agregar Gasto**.
+2. Complete los campos del gasto: **Fecha**, **Categoría**, **Descripción**, **Monto** y **Método de pago**.
+3. Si el gasto corresponde a un proyecto o a una cotización, complete **ID de proyecto** o **ID de cotización**.
+4. Guarde. El sistema muestra: "Gasto agregado correctamente."
+
+Filtrar gastos:
+
+1. Use **Filtros** para limitar la lista.
+
+Exportar gastos:
+
+1. Presione **Exportar CSV**.
+2. Si no hay gastos en el filtro, el sistema muestra: "No hay gastos para exportar".
+
+Eliminar un gasto:
+
+1. Presione **Eliminar** en el gasto.
+2. Confirme. El sistema muestra: "¿Eliminar este gasto?"
+
+### Reglas que no se pueden romper
+
+- Un gasto eliminado no se recupera desde el sistema. [No verificado: confirmar si la eliminación es permanente.]
+
+### Errores comunes y qué hacer
+
+| Mensaje o situación | Qué hacer |
+|---|---|
+| "Error al crear el gasto: ..." | Revise los campos y repita la acción. |
+| "Error al eliminar el gasto: ..." | Repita la acción. Si el error continúa, avise a un administrador. |
+| "No hay gastos para exportar" | Cambie los filtros y repita la exportación. |
+
+---
