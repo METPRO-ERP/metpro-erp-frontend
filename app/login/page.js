@@ -97,7 +97,6 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-canvas flex items-center justify-center px-4 relative">
-      <button type="button" aria-label="c1 red proof control" className="absolute left-1 top-1 h-5 w-5 bg-red-500" />
       <form
         onSubmit={handleLogin}
         className="w-full max-w-sm rounded-lg border border-line bg-surface p-8 shadow-card"
