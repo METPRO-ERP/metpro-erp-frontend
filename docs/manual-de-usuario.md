@@ -477,13 +477,13 @@ El conduce documenta lo que se entregó físicamente al cliente. Sale de las lí
 
 ### Quién lo puede usar
 
-Todos los usuarios con sesión iniciada. [No verificado: confirmar qué roles pueden anular un conduce.]
+Crear conduces: todos los usuarios con sesión iniciada. Anular un conduce: solo administradores.
 
 ### Paso a paso
 
 Crear una entrega:
 
-1. Abra la cotización y busque la sección **Entregas (conduces)**.
+1. Abra la factura. La sección **Entregas (conduces)** está en el detalle de la factura. La cotización muestra solo el estado de entrega.
 2. Revise **Estado de entrega** y las columnas **Cotizado**, **Entregado** y **Pendiente**.
 3. Presione **Nueva entrega**.
 4. En **Esta entrega**, escriba la cantidad de cada línea. Las cantidades no pueden superar lo pendiente.
@@ -494,6 +494,10 @@ Entregar todo lo pendiente:
 
 1. Presione **Entregar todo lo pendiente**. El sistema prepara la entrega con todas las cantidades pendientes.
 2. Revise y presione **Crear conduce**.
+
+Entrega desde la cotización:
+
+1. Si la cotización tiene factura, puede abrir el conduce desde el menú de la cotización.
 
 Ver un conduce:
 
