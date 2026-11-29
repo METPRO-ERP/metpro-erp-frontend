@@ -370,3 +370,91 @@ Estados de la cotización:
 | "Un producto de esta cotización ya no existe. Quítelo e intente de nuevo." | Quite el producto de la lista de artículos y guarde. |
 
 ---
+
+## 6. Facturas
+
+### Qué es
+
+Es el documento de cobro. Una factura se crea al convertir una cotización aprobada. Registra pagos y puede llevar un número de comprobante fiscal (NCF).
+
+[Captura: pantalla Facturas]
+
+### Quién lo puede usar
+
+Todos los usuarios para ver y consultar facturas. Registrar pagos, anular pagos y administrar la secuencia fiscal están reservados a administradores. [No verificado: confirmar qué roles registran pagos en la aplicación.]
+
+### Paso a paso
+
+Ver el estado de una factura:
+
+1. Entre a **Facturas**.
+2. Abra la factura. Revise **Cliente**, **Fecha**, **Estado**, **Creado por**, **NCF** y **Vence NCF**.
+3. Revise **Totales**, **Pagado** y **Pendiente**.
+
+Registrar un pago:
+
+1. Abra la factura y presione **Registrar pago**.
+2. Complete **Monto**, **Método de pago** y **Fecha de pago**.
+3. Si lo necesita, escriba **Notas (opcional)**.
+4. Guarde el pago. El pago aparece en **Historial de Pagos**.
+
+Anular un pago:
+
+1. En **Historial de Pagos**, presione **Anular pago**.
+2. Escriba el **Motivo**.
+3. Confirme. El pago anulado queda marcado así: "Anulado por <usuario>: <motivo>."
+
+Corregir un pago:
+
+1. Presione **Corregir pago** en el pago que necesita cambiar.
+
+Cambiar el estado desde la lista de facturas:
+
+1. En la lista de **Facturas**, use el selector de estado.
+2. Las opciones son **Pendiente**, **Vencida** y **Cancelada**.
+3. Una factura marcada como **Cancelada** muestra la insignia "Cancelada". Pierde el selector de estado y la opción **Enviar al Cliente**.
+4. Una factura cancelada conserva su NCF.
+
+Imprimir o ver documentos:
+
+1. Presione **Vista previa Factura** para ver la factura.
+2. Presione **Vista previa Conduce** para ver el conduce vinculado.
+3. En la vista previa, la opción **Imprimir sello de la empresa** viene marcada por defecto. Quítela si no necesita el sello.
+
+Recibo:
+
+1. Presione **Recibo** para ver el recibo de un pago.
+
+Eliminar una factura con NCF:
+
+- El sistema no la elimina. Muestra: "Esta factura tiene NCF. Use Anular en lugar de Eliminar."
+
+Estados de la factura:
+
+| Estado (en pantalla) | Significado |
+|---|---|
+| Pendiente | Sin pagar. |
+| Vencida | Pasó la fecha de pago. |
+| Pagada | Pagada en su totalidad. |
+| Pago parcial | Pagada parcialmente. |
+| Cancelada | Cancelada. Conserva su NCF. |
+
+### Reglas que no se pueden romper
+
+- Una factura con NCF no se elimina. Se cancela o se anula, y el NCF se conserva.
+- El **Recibo** no es un documento fiscal. No reemplaza la factura.
+- Una factura cancelada no acepta nuevos pagos ni nuevos conduces.
+- Un pago anulado queda registrado con su motivo y el usuario que lo anuló.
+- Una secuencia fiscal vencida o agotada no permite emitir facturas. El sistema muestra: "La secuencia fiscal venció. No se pueden emitir facturas" o "La secuencia fiscal se agotó. No se pueden emitir facturas."
+
+### Errores comunes y qué hacer
+
+| Mensaje o situación | Qué hacer |
+|---|---|
+| "Esta factura tiene NCF. Use Anular en lugar de Eliminar" | Use **Anular**. No intente eliminar la factura. |
+| "No hay secuencia fiscal activa" | Avise a un administrador para activar la secuencia. |
+| "La secuencia fiscal vence en menos de 30 días" | Avise a un administrador para renovar la secuencia. |
+| "Quedan menos de 20 números en la secuencia" | Avise a un administrador para renovar la secuencia. |
+| "Permisos insuficientes" | Su rol no puede hacer esa acción. Pida la acción a un administrador. |
+
+---
