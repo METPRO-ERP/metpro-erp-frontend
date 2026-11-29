@@ -650,3 +650,61 @@ Eliminar un gasto:
 | "No hay gastos para exportar" | Cambie los filtros y repita la exportación. |
 
 ---
+
+## 10. Reportes
+
+### Qué es
+
+Son análisis de cotizaciones, ingresos, clientes, proyectos, gastos y productos. Cada reporte se genera con un rango de fechas y puede exportarse a CSV.
+
+[Captura: pantalla Reportes]
+
+### Quién lo puede usar
+
+Todos los usuarios con sesión iniciada. [No verificado: confirmar si algún reporte está restringido por rol.]
+
+### Paso a paso
+
+Generar un reporte:
+
+1. Entre a **Reportes**.
+2. Elija el tipo de reporte. Los tipos son:
+   - Resumen de cotizaciones
+   - Reporte de ingresos
+   - Actividad de clientes
+   - Rentabilidad del Proyecto
+   - Rentabilidad por Cliente
+   - Gastos por Categoría
+   - Rentabilidad de Productos
+   - Variación del Proyecto
+3. Elija el rango de fechas. Si no lo elige, el sistema muestra: "Seleccione las fechas de inicio y fin".
+4. Si el reporte lo permite, elija **Cliente**. Use **Todos los clientes** para ver todos.
+5. Presione **Generar reporte**.
+6. Para guardar el resultado, presione **Exportar CSV**.
+
+Lectura del reporte "Resumen de cotizaciones":
+
+- **Total de cotizaciones**.
+- **Desglose por estado**, con las columnas **Estado**, **Cantidad** y **Porcentaje**.
+
+Lectura del reporte "Reporte de ingresos":
+
+- **Ingresos totales** y **Desglose de ingresos**.
+
+Lectura del reporte "Actividad de clientes":
+
+- **Clientes activos**, **Total cotizado** y **Última cotización** por cliente.
+
+### Reglas que no se pueden romper
+
+- Los reportes solo leen datos. No cambian registros.
+- Un valor sin datos aparece como "N/D".
+
+### Errores comunes y qué hacer
+
+| Mensaje o situación | Qué hacer |
+|---|---|
+| "Seleccione las fechas de inicio y fin" | Elija el rango de fechas. |
+| El reporte no muestra datos | Amplíe el rango de fechas o cambie el filtro de cliente. |
+
+---
