@@ -607,3 +607,9 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - Merged-tree gates: tsc exit 0; vitest 248/248; eslint 0 errors (4 pre-existing warnings in app/quotes/page.js); ui:gate PASS, touch 726/726, controlsWithoutZone 0, required dialogs 18/18.
 - Switches: none. No variable change.
 - Rollback for this frontend release: redeploy b74a40dc-afac-4223-b60c-29b2fd204f1b (commit 9b78c52).
+
+## User manual — LANDED on main (2026-11-29)
+- Documentation entry: docs/manual-de-usuario.md (METPRO ERP user manual, Spanish, 15 chapters). Landed from docs/manual-de-usuario (c5a8cff), file only.
+- Marker count in landed file: 0 ("No verificado"). "[Captura: ...]" markers stay (16 occurrences including the intro line).
+- Sam-reviewed; open items settled from code and live app, listed in the commit history of the branch.
+- No code, switch or deployment change. Rendering to PDF is Sam's step.
