@@ -15,6 +15,7 @@ export interface ItemFormState {
   product_id: string;
   notes: string;
   is_dummy: boolean;
+  drives_invoice_stock: boolean;
 }
 
 export type ItemFormErrors = Partial<Record<keyof ItemFormState, string>>;
@@ -29,6 +30,7 @@ export const EMPTY_ITEM_FORM: ItemFormState = {
   product_id: "",
   notes: "",
   is_dummy: false,
+  drives_invoice_stock: false,
 };
 
 const TWO_DECIMALS = /^\d+(\.\d{1,2})?$/;
@@ -55,9 +57,9 @@ export function validateItemForm(f: ItemFormState): ItemFormErrors {
 }
 
 /** Builds the request body from a valid form. Call only after validateItemForm returns no errors. */
-export function toItemInput(f: ItemFormState): InvItemInput {
+export function toItemInput(f: ItemFormState, invoiceLink = false): InvItemInput {
   const len = parseOptionalLength(f.standard_length_ft);
-  return {
+  const input: InvItemInput = {
     sku: f.sku.trim(),
     name: f.name.trim(),
     kind: f.kind as InvKind,
@@ -68,4 +70,7 @@ export function toItemInput(f: ItemFormState): InvItemInput {
     notes: f.notes.trim() === "" ? null : f.notes.trim(),
     is_dummy: f.is_dummy,
   };
+  // Switch off: the key is not sent at all (no request change while the feature is dark).
+  if (invoiceLink) input.drives_invoice_stock = f.drives_invoice_stock;
+  return input;
 }

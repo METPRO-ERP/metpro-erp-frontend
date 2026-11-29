@@ -16,7 +16,8 @@ import {
   kindLabel,
   listInventoryMovements,
   voidMovement,
-  MOVEMENT_KIND_LABELS,
+  movementOrigin,
+  movementTypeLabel,
   unitLabel,
   updateInventoryItem,
   type InvItemDetail,
@@ -27,10 +28,10 @@ const money = (v: number) => `RD$${v.toLocaleString("en-US", { minimumFractionDi
 const qty = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
 export default function InventarioItemPage() {
-  return <InventarioGate>{({ isAdmin }) => <Detalle isAdmin={isAdmin} />}</InventarioGate>;
+  return <InventarioGate>{({ isAdmin, invoiceLink }) => <Detalle isAdmin={isAdmin} invoiceLink={invoiceLink} />}</InventarioGate>;
 }
 
-function Detalle({ isAdmin }: { isAdmin: boolean }) {
+function Detalle({ isAdmin, invoiceLink }: { isAdmin: boolean; invoiceLink: boolean }) {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const id = Number(params.id);
@@ -201,22 +202,33 @@ function Detalle({ isAdmin }: { isAdmin: boolean }) {
                   <th className={dt.th}>Número</th>
                   <th className={dt.th}>Fecha</th>
                   <th className={dt.th}>Tipo</th>
+                  {invoiceLink && <th className={dt.th}>Origen</th>}
                   <th className={dt.th}>Motivo / nota</th>
                   <th className={dt.thRight}>Valor</th>
                   <th className={dt.th}>Estado</th>
                   <th className={dt.th}>Acción</th>
                 </tr></thead>
                 <tbody className={dt.tbody}>
-                  {movements.map((m) => (
+                  {movements.map((m) => {
+                    const origin = movementOrigin(m);
+                    return (
                     <tr key={m.id} className={dt.tr}>
                       <td className={dt.td}>{m.label}</td>
                       <td className={dt.td}>{m.occurred_on}</td>
-                      <td className={dt.td}>{MOVEMENT_KIND_LABELS[m.kind] ?? m.kind}</td>
+                      <td className={dt.td}>{movementTypeLabel(m)}</td>
+                      {invoiceLink && (
+                        <td className={dt.td}>
+                          {origin.invoiceId ? (
+                            <Link href={`/invoices/${origin.invoiceId}` as Route} className="hit-44 relative underline">{origin.label}</Link>
+                          ) : origin.label}
+                        </td>
+                      )}
                       <td className={dt.tdTrunc} title={m.reason ?? m.note ?? ""}>{m.reason ?? m.note ?? "—"}</td>
                       <td className={dt.tdRight}>{money(m.value)}</td>
                       <td className={dt.td}>{m.voided ? "Anulado" : "Vigente"}</td>
                       <td className={dt.td}>
-                        {!m.voided && voidingId !== m.id && (
+                        {/* Rider: a reversal row (kind void) is never voidable by the backend. Offer no Anular on it. */}
+                        {!m.voided && m.kind !== "void" && voidingId !== m.id && (
                           <Button variant="ghost" onClick={() => { setVoidError(null); setVoidReason(""); setVoidingId(m.id); }}>Anular</Button>
                         )}
                         {voidingId === m.id && (
@@ -234,7 +246,8 @@ function Detalle({ isAdmin }: { isAdmin: boolean }) {
                         )}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

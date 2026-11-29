@@ -9,6 +9,7 @@ import { usePdfOptions } from '@/lib/pdfOptions'
 import { UnitInput } from '@/components/quotes/UnitInput'
 import { api } from "@/lib/api"
 import { useCurrentRole } from "@/lib/currentRole"
+import { inventoryRefusalMessage } from "@/lib/inventoryApi"
 import { PageHeader } from '@/components/ui/page-header'
 import { Button } from '@/components/ui/button'
 import { fb } from '@/components/ui/filter-bar'
@@ -127,7 +128,8 @@ const handleUpdateProduct = async (e) => {
       // X-05: a product used on quotes or invoices is archived (leaves the catalog, keeps history).
       toast.success(res && res.archived ? es.prod.archivado : es.prod.eliminado)
     } catch (error) {
-      toast.error(es.prod.errorEliminar + error.message)
+      // Invoice-linked stock: a product with a driven item is refused with INVENTORY_PRODUCT_DRIVES_STOCK (Spanish text).
+      toast.error(es.prod.errorEliminar + (inventoryRefusalMessage(error.code) ?? error.message))
     }
   }
 

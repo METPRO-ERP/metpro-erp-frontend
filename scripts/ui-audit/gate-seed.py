@@ -161,7 +161,16 @@ call("POST", "/inventory/opening", json={"rows": [
 call("POST", "/inventory/issues", json={"quote_id": open_a, "lines": [{"item_id": inv_tor, "quantity": 20}]})
 call("POST", "/inventory/receipts", json={"lines": [{"item_id": inv_dum, "quantity": 5, "total_cost": 50.0, "lot_ref": None, "weight_lb": None}]})
 
-out = {"inv_item": inv_tor, "token": TOKEN, "qid": draft, "ptoken": ptoken, "proj": proj, "receipt_invoice": i1, "conduce_invoice": i3,
+# ---- invoice-linked stock (Step 2 gate): a linked product, one driven item on it, and one OPEN stock exception on
+# invoice i1. The gate runs with INVENTORY_INVOICE_LINK_ENABLED on (gate.sh only). Exception insert is direct: test data.
+gate_prod = sql("INSERT INTO products (name) VALUES ('Producto gate driven') RETURNING id")["id"]
+inv_drv = call("POST", "/inventory/items", json={"sku": "GATE-DRV", "name": "Articulo gate driven", "kind": "consumable",
+               "stock_unit": "Unidad", "tracks_lots": False, "standard_length_ft": None, "product_id": gate_prod, "notes": None,
+               "is_dummy": False, "drives_invoice_stock": True})["id"]
+sql("INSERT INTO inv_stock_exceptions (invoice_id, invoice_line_id, item_id, reason_code, detail) VALUES (%s, NULL, %s, "
+    "'INVENTORY_STOCK_SHORT', 'Gate: existencia insuficiente para la linea de la factura')", (i1, inv_drv))
+
+out = {"inv_item": inv_tor, "inv_driven": inv_drv, "exception_invoice": i1, "token": TOKEN, "qid": draft, "ptoken": ptoken, "proj": proj, "receipt_invoice": i1, "conduce_invoice": i3,
        "invoices": [i1, i2, i3] + aged, "quotes": {"draft": draft, "final": final, "open_a": open_a, "open_b": open_b}}
 with open(os.environ["GATE_SEED_OUT"], "w") as fh:
     json.dump(out, fh)

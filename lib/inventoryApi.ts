@@ -33,6 +33,8 @@ export interface InvItem {
   product_id: number | null;
   is_active: boolean;
   is_dummy: boolean;
+  /** Invoice-linked stock (Step 2). Absent or false: the item is not driven by invoices. */
+  drives_invoice_stock?: boolean;
   notes: string | null;
   on_hand: number;
   /** Admin only. Absent for every other role. */
@@ -78,6 +80,8 @@ export interface InvOptions {
   units?: InvUnit[];
   kinds?: InvKind[];
   multi_warehouse?: boolean;
+  /** Invoice-linked stock switch. False or absent: no link UI is shown. */
+  invoice_link?: boolean;
 }
 
 export interface InvItemInput {
@@ -91,6 +95,8 @@ export interface InvItemInput {
   notes: string | null;
   /** Create only (scope addition, stage 1 ruling): test items for the live test (I-D14). */
   is_dummy?: boolean;
+  /** Sent only when the invoice-link switch is on (addendum: refused while off). */
+  drives_invoice_stock?: boolean;
 }
 
 export interface InvItemPatch {
@@ -99,6 +105,8 @@ export interface InvItemPatch {
   is_active?: boolean;
   standard_length_ft?: number | null;
   product_id?: number | null;
+  /** Sent only when the invoice-link switch is on and the flag actually changes. */
+  drives_invoice_stock?: boolean;
 }
 
 /** Spanish message for every INVENTORY_* code the API returns (registry in backend core/billing_errors.py). */
@@ -140,7 +148,39 @@ const CODE_MESSAGES: Record<string, string> = {
   INVENTORY_LENGTH_INVALID: "La longitud estándar debe ser mayor que cero y tener máximo 2 decimales.",
   INVENTORY_ITEM_FIELDS_REQUIRED: "El código y el nombre son obligatorios.",
   INVENTORY_QUOTE_HAS_ISSUES: "Esta cotización tiene material despachado desde inventario y no se puede eliminar.",
+  // Invoice-linked stock (Step 2)
+  INVENTORY_FLAG_REQUIRES_PRODUCT: "Vincule el artículo a un producto del catálogo para descontarlo por factura.",
+  INVENTORY_FLAG_REQUIRES_NON_LOT: "Un artículo con control de lote no se descuenta por factura.",
+  INVENTORY_FLAG_REQUIRES_ACTIVE: "Solo un artículo activo se descuenta por factura.",
+  INVENTORY_PRODUCT_ALREADY_DRIVEN: "Este producto ya tiene otro artículo que se descuenta por factura. Solo puede haber uno.",
+  INVENTORY_PRODUCT_DRIVES_STOCK: "Este producto tiene un artículo que se descuenta por factura. Desmarque ese artículo antes de eliminar el producto.",
+  INVENTORY_STOCK_SHORT: "No hay existencia suficiente para la factura.",
+  INVENTORY_UNIT_CONFLICT: "La unidad de la línea no corresponde a la unidad del artículo.",
+  INVOICE_HAS_STOCK_EXCEPTIONS: "Esta factura tiene excepciones de stock. No se puede eliminar hasta resolverlas.",
+  INVENTORY_INVOICE_DELETE_BLOCKED: "No se puede eliminar la factura: no se pudo revertir su salida de inventario.",
+  INVENTORY_EXCEPTION_NOT_FOUND: "Excepción de stock no encontrada.",
+  INVENTORY_EXCEPTION_ALREADY_RESOLVED: "Esta excepción ya está resuelta.",
+  INVENTORY_POSTING_FAILED: "No se pudo registrar la salida de inventario. Intente de nuevo.",
+  INVENTORY_REVERSAL_REFUSED: "No se pudo revertir la salida de inventario.",
 };
+
+/** Spanish text for one registered refusal code, or null when the code is not an inventory refusal. */
+export function inventoryRefusalMessage(code: unknown): string | null {
+  return typeof code === "string" && CODE_MESSAGES[code] ? CODE_MESSAGES[code] : null;
+}
+
+/** Spanish labels for the stock-exception reason codes (backend inv_stock_exceptions.reason_code). */
+export const EXCEPTION_REASON_LABELS: Record<string, string> = {
+  INVENTORY_STOCK_SHORT: "Existencia insuficiente",
+  INVENTORY_UNIT_CONFLICT: "Unidad no compatible",
+  INVENTORY_QUANTITY_INVALID: "Cantidad inválida",
+  INVENTORY_POSTING_FAILED: "Falla al registrar la salida",
+  INVENTORY_REVERSAL_REFUSED: "Reversión rechazada",
+};
+
+export function exceptionReasonLabel(code: string): string {
+  return EXCEPTION_REASON_LABELS[code] ?? "Excepción de stock";
+}
 
 const FALLBACK = "No se pudo completar la operación de inventario. Intente de nuevo.";
 
@@ -174,7 +214,13 @@ export function canShowCost(item: { on_hand_value?: number }): boolean {
 export async function getInventoryOptions(): Promise<InvOptions> {
   try {
     const o = (await api.get("/inventory/options")) as InvOptions | null;
-    return { enabled: o?.enabled === true, units: o?.units, kinds: o?.kinds, multi_warehouse: o?.multi_warehouse };
+    return {
+      enabled: o?.enabled === true,
+      units: o?.units,
+      kinds: o?.kinds,
+      multi_warehouse: o?.multi_warehouse,
+      invoice_link: o?.invoice_link === true,
+    };
   } catch {
     return { enabled: false };
   }
@@ -217,10 +263,58 @@ export interface InvMovementRow {
   voided: boolean;
   line_count: number;
   value: number;
+  /** "manual" or "invoice" (addendum: now on the list payload). Null for legacy rows. */
+  source_type?: string | null;
+  /** Invoice id as text when source_type is "invoice". */
+  source_id?: string | null;
+  /** Set on a reversal row (kind "void"). Never offer Anular on it. */
+  reverses_movement_id?: number | null;
 }
 
 export const listInventoryMovements = (itemId: number): Promise<{ movements: InvMovementRow[] }> =>
   api.get(`/inventory/movements?item_id=${itemId}&limit=50`) as Promise<{ movements: InvMovementRow[] }>;
+
+/** Origin of a movement for the history table: a manual entry, or the invoice that drove it. */
+export function movementOrigin(m: Pick<InvMovementRow, "source_type" | "source_id">): { invoiceId: string | null; label: string } {
+  if (m.source_type === "invoice" && m.source_id) {
+    return { invoiceId: m.source_id, label: `Factura #${m.source_id}` };
+  }
+  return { invoiceId: null, label: "Manual" };
+}
+
+/** Movement type label. An invoice-driven issue reads as such, so it differs from a manual one at a glance. */
+export function movementTypeLabel(m: Pick<InvMovementRow, "kind" | "source_type">): string {
+  if (m.kind === "issue_job" && m.source_type === "invoice") return "Salida por factura";
+  return MOVEMENT_KIND_LABELS[m.kind] ?? m.kind;
+}
+
+// ------------------------------------------------------
+// Stock exceptions (Step 2, admin only). Rows are a record: resolution is one stamp, never a delete.
+// ------------------------------------------------------
+
+export interface InvStockException {
+  id: number;
+  invoice_id: number;
+  invoice_line_ref: string | null;
+  item_id: number | null;
+  sku: string | null;
+  reason_code: string;
+  detail: string;
+  created_at: string | null;
+  resolved_at: string | null;
+  resolved_by: string | null;
+  resolution_note: string | null;
+  resolution_movement_id: number | null;
+}
+
+export const listInventoryExceptions = (opts: { invoiceId?: number; openOnly: boolean }): Promise<{ exceptions: InvStockException[] }> => {
+  const q = new URLSearchParams({ open_only: opts.openOnly ? "true" : "false" });
+  if (opts.invoiceId != null) q.set("invoice_id", String(opts.invoiceId));
+  return api.get(`/inventory/exceptions?${q.toString()}`) as Promise<{ exceptions: InvStockException[] }>;
+};
+
+export const resolveInventoryException = (id: number, body: { movement_id: number; note: string }): Promise<InvStockException> =>
+  api.post(`/inventory/exceptions/${id}/resolve`, body) as Promise<InvStockException>;
 
 export const MOVEMENT_KIND_LABELS: Record<string, string> = {
   opening: "Carga inicial",

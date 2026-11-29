@@ -46,7 +46,7 @@ SECRET="gate-$(date +%s)-local-only"
 export APP_ENV=test RATE_LIMIT_ENABLED=false SECRET_KEY="$SECRET" DATABASE_URL="$DBURL" ESTIMATOR_DB_URL="$DBURL"
 export CORS_EXTRA_ORIGINS="http://localhost:$WEB_PORT" PAYMENT_DUE_ENABLED=true CONDUCE_LEDGER_ENABLED=true PHASED_INVOICING_ENABLED=true \
   FISCAL_NCF_ENABLED=true STATUS_HISTORY_ENABLED=true RFQ_ENABLED=true PO_ENABLED=true SUPPLIERS_ENABLED=true \
-  ENGINEERING_ESTIMATE_ENABLED=true RECEIPT_ENABLED=true INVENTORY_ENABLED=true
+  ENGINEERING_ESTIMATE_ENABLED=true RECEIPT_ENABLED=true INVENTORY_ENABLED=true INVENTORY_INVOICE_LINK_ENABLED=true
 ( cd "$BACKEND_DIR" && exec "$BACKEND_PY" -m uvicorn main:app --port "$API_PORT" >"$WORK/api.log" 2>&1 ) & APIPID=$!
 for i in $(seq 1 40); do curl -s -o /dev/null "http://localhost:$API_PORT/health" && break; sleep 1; done
 curl -s -o /dev/null "http://localhost:$API_PORT/health" || { tail -20 "$WORK/api.log"; fail "API did not start"; }

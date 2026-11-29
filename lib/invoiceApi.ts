@@ -1,6 +1,7 @@
 import { es } from "@/lib/i18n/es";
 import { api } from "@/lib/api";
 import { fetchCurrentRole, isAdminRole } from "@/lib/currentRole";
+import { inventoryRefusalMessage } from "@/lib/inventoryApi";
 
 export async function fetchInvoice(id: number) {
   return api.get(`/invoices/${id}`);
@@ -24,7 +25,14 @@ export async function deleteInvoice(id: number) {
   if (!isAdminRole(role)) {
     throw Object.assign(new Error(es.fact.permisos), { status: 403 });
   }
-  return api.delete(`/invoices/${id}`);
+  try {
+    return await api.delete(`/invoices/${id}`);
+  } catch (err) {
+    // Invoice-linked stock (Step 2): the two inventory refusals carry Spanish text. Others pass through unchanged.
+    const msg = inventoryRefusalMessage((err as { code?: unknown } | null)?.code);
+    if (msg) throw Object.assign(new Error(msg), { code: (err as { code?: unknown }).code, status: (err as { status?: number }).status });
+    throw err;
+  }
 }
 
 /* -------------------------------------------------------

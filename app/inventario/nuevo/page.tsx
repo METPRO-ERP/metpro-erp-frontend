@@ -11,16 +11,17 @@ import ItemForm from "@/components/inventario/ItemForm";
 import { createInventoryItem } from "@/lib/inventoryApi";
 
 export default function NuevoArticuloPage() {
-  return <InventarioGate>{({ isAdmin }) => (isAdmin ? <Nuevo /> : <p className="p-6 text-sm text-muted">Solo un administrador puede crear artículos.</p>)}</InventarioGate>;
+  return <InventarioGate>{({ isAdmin, invoiceLink }) => (isAdmin ? <Nuevo invoiceLink={invoiceLink} /> : <p className="p-6 text-sm text-muted">Solo un administrador puede crear artículos.</p>)}</InventarioGate>;
 }
 
-function Nuevo() {
+function Nuevo({ invoiceLink }: { invoiceLink: boolean }) {
   const router = useRouter();
   const [done, setDone] = useState(false);
   return (
     <div className="space-y-6 text-ink">
       <PageHeader title="Nuevo artículo" subtitle="Materia prima o consumible" />
       <ItemForm
+        invoiceLink={invoiceLink}
         submitLabel="Crear artículo"
         onCancel={() => router.push("/inventario" as Route)}
         onSubmit={async (input) => {

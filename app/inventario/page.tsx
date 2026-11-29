@@ -9,16 +9,17 @@ import ErrorBanner from "@/components/ui/ErrorBanner";
 import { ResponsiveList } from "@/components/ui/responsive-list";
 import { dt } from "@/components/ui/data-table";
 import InventarioGate from "@/components/inventario/InventarioGate";
+import { StockExceptions } from "@/components/inventario/StockExceptions";
 import { inventoryErrorMessage, kindLabel, listInventoryItems, unitLabel, type InvItem, type InvItemsResponse } from "@/lib/inventoryApi";
 
 const money = (v: number) => `RD$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const qty = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
 export default function InventarioPage() {
-  return <InventarioGate>{({ isAdmin }) => <Lista isAdmin={isAdmin} />}</InventarioGate>;
+  return <InventarioGate>{({ isAdmin, invoiceLink }) => <Lista isAdmin={isAdmin} invoiceLink={invoiceLink} />}</InventarioGate>;
 }
 
-function Lista({ isAdmin }: { isAdmin: boolean }) {
+function Lista({ isAdmin, invoiceLink }: { isAdmin: boolean; invoiceLink: boolean }) {
   const [data, setData] = useState<InvItemsResponse | null>(null);
   const [includeInactive, setIncludeInactive] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -66,6 +67,13 @@ function Lista({ isAdmin }: { isAdmin: boolean }) {
           <p className="text-sm text-muted">Valor total en existencia: <span className="font-semibold text-ink tabular-nums">{money(data.total_value)}</span></p>
         )}
       </div>
+
+      {isAdmin && invoiceLink && (
+        <section className="space-y-2">
+          <h2 className="text-sm font-semibold">Excepciones de stock</h2>
+          <StockExceptions />
+        </section>
+      )}
 
       {data && items.length === 0 && <p className="text-sm text-muted">No hay artículos registrados.</p>}
 

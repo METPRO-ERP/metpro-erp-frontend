@@ -18,10 +18,10 @@ const TABS: Array<{ key: Tab; label: string; adminOnly: boolean }> = [
 ];
 
 export default function MovimientosPage() {
-  return <InventarioGate>{({ isAdmin }) => <Movimientos isAdmin={isAdmin} />}</InventarioGate>;
+  return <InventarioGate>{({ isAdmin, invoiceLink }) => <Movimientos isAdmin={isAdmin} invoiceLink={invoiceLink} />}</InventarioGate>;
 }
 
-function Movimientos({ isAdmin }: { isAdmin: boolean }) {
+function Movimientos({ isAdmin, invoiceLink }: { isAdmin: boolean; invoiceLink: boolean }) {
   const visible = TABS.filter((t) => isAdmin || !t.adminOnly);
   const [tab, setTab] = useState<Tab>("salida");
   const [items, setItems] = useState<InvItem[] | null>(null);
@@ -58,6 +58,7 @@ function Movimientos({ isAdmin }: { isAdmin: boolean }) {
       {last && (
         <div role="status" className="rounded border border-green-200 bg-green-50 p-3 text-sm text-green-800">
           Registrado: {last.label} ({last.kind}, {last.occurred_on}).
+          {invoiceLink && <> Número de movimiento para resolver excepciones: <span className="font-semibold tabular-nums">{last.id}</span>.</>}
         </div>
       )}
 
