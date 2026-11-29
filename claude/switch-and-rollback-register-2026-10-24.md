@@ -448,3 +448,12 @@ Not in this step: landing, applying the migration to production, deploying, the 
     union all select 'tbl|'||tablename||'|rls='||rowsecurity from pg_tables where schemaname='public' and tablename <> 'inv_stock_exceptions'
   ) s;
 - Acceptance: accepted on additive-only migration file + exact read-back + unchanged row counts. Not a silent pass; hash is a new baseline, not a comparison.
+
+## Invoice-linked stock — Stage 3 DEPLOY (2026-11-28)
+- Backend service connected to METPRO-ERP/metpro-erp-backend-v2 pinned to commit 9231af3fecab132cac67034ea41519a03b5ffd2d (main), staged=false.
+- Deployment dd3b8016-6730-4305-b3d5-ea24f6ba730c: SUCCESS, commit 9231af3 (SHA match).
+- Start log: clean. Uvicorn up, startup complete, no tracebacks. Pydantic v2 orm_mode deprecation warnings only.
+- INVENTORY_INVOICE_LINK_ENABLED: ABSENT (list-variables). Not set.
+- HTTP 5xx, last 1h: 0.00% (0 of 109 requests).
+- Rollback: connect-service-source pinned to a4092d0 (previous deployment 549496e8). SQL rollback only while no item drives stock and no exception exists.
+- Sam production check: pending.
