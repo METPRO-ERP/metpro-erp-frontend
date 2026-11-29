@@ -458,3 +458,76 @@ Estados de la factura:
 | "Permisos insuficientes" | Su rol no puede hacer esa acción. Pida la acción a un administrador. |
 
 ---
+
+## 7. Conduces
+
+### Qué es
+
+El conduce documenta lo que se entregó físicamente al cliente. Sale de las líneas de una cotización. No lleva pagos ni montos.
+
+[Captura: pantalla Conduces de una cotización]
+
+### Quién lo puede usar
+
+Todos los usuarios con sesión iniciada. [No verificado: confirmar qué roles pueden anular un conduce.]
+
+### Paso a paso
+
+Crear una entrega:
+
+1. Abra la cotización y busque la sección **Entregas (conduces)**.
+2. Revise **Estado de entrega** y las columnas **Cotizado**, **Entregado** y **Pendiente**.
+3. Presione **Nueva entrega**.
+4. En **Esta entrega**, escriba la cantidad de cada línea. Las cantidades no pueden superar lo pendiente.
+5. Complete **Fecha de entrega** y, si lo necesita, **Notas (opcional)**.
+6. Presione **Crear conduce**. El sistema muestra el número de líneas de la entrega.
+
+Entregar todo lo pendiente:
+
+1. Presione **Entregar todo lo pendiente**. El sistema prepara la entrega con todas las cantidades pendientes.
+2. Revise y presione **Crear conduce**.
+
+Ver un conduce:
+
+1. En **Conduces de esta cotización**, presione **Ver PDF**.
+2. Use **Descargar** para guardar el documento o **Cerrar** para salir.
+
+Anular un conduce:
+
+1. En el conduce, presione **Anular**.
+2. Escriba el **Motivo de la anulación**.
+3. Presione **Confirmar anulación**.
+4. El sistema muestra: "Conduce anulado. Las cantidades vuelven a pendiente."
+
+Estados de entrega de la cotización:
+
+| Estado (en pantalla) | Significado |
+|---|---|
+| Sin entregas | Ninguna línea se ha entregado. |
+| Entrega parcial | Parte de las líneas se ha entregado. |
+| Entregado | Todo lo cotizado se entregó. |
+
+### Reglas que no se pueden romper
+
+- El conduce no muestra precios ni montos.
+- Una entrega no puede superar lo pendiente de cada línea.
+- Anular un conduce devuelve las cantidades a pendiente.
+- La anulación requiere un motivo.
+- No se pueden crear conduces nuevos desde una factura cancelada.
+
+### Errores comunes y qué hacer
+
+| Mensaje o situación | Qué hacer |
+|---|---|
+| "Indique al menos una cantidad a entregar." | Escriba una cantidad en una línea. |
+| "La cantidad supera lo pendiente." | Baje la cantidad al máximo pendiente. |
+| "Indique una cantidad mayor que 0." | Corrija la cantidad marcada. |
+| "Máximo 2 decimales." | Corrija la cantidad. |
+| "Esta cotización no tiene items físicos para entregar." | La cotización no tiene artículos físicos. No se puede crear conduce. |
+| "Todo lo cotizado ya fue entregado." | No hay pendiente. No se puede crear conduce. |
+| "La factura está cancelada. No se pueden crear conduces nuevos desde ella." | Use una cotización o factura vigente. |
+| "Indique el motivo de la anulación." | Escriba el motivo y confirme. |
+| "Este conduce ya está anulado." | No requiere acción. |
+| "No se pudo cargar el estado de entrega." | Recargue la página. |
+
+---
