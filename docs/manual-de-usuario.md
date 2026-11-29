@@ -755,7 +755,7 @@ Registrar un movimiento:
 
 Salidas por factura:
 
-- Una salida por factura se registra al facturar. Aparece con el tipo **Salida por factura**. No se registra a mano. [No verificado: confirmar el flujo en la aplicación.]
+- Una salida por factura aparece con el tipo **Salida por factura**. No se registra a mano.
 
 Anular un movimiento:
 
@@ -774,12 +774,12 @@ Excepciones de stock:
 
 Valor del inventario:
 
-- **Valor total en existencia** muestra el valor del inventario. [No verificado: confirmar qué roles ven los costos.]
+- **Valor total en existencia** muestra el valor del inventario. Solo los administradores ven los costos.
 
 ### Reglas que no se pueden romper
 
-- El inventario no permite existencias negativas. [No verificado: confirmar el mensaje exacto en la aplicación.]
-- Los costos del inventario son visibles solo para administradores. [No verificado: confirmar en la aplicación.]
+- El inventario no permite existencias negativas. Si una salida supera la existencia, el sistema la rechaza con el mensaje: "No hay existencia suficiente."
+- Los costos del inventario son visibles solo para administradores.
 - Un movimiento anulado queda registrado con su motivo.
 
 ### Errores comunes y qué hacer
