@@ -533,3 +533,14 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - Existing test change: tests/test_doc_chain_signer_categories.py gained one harness attribute (c_margin = 0) on the test stub. No assertion changed.
 - Railway: no deployment fired. Backend latest stays 36a803b0 (f15c2f3).
 - Rollback after a later deploy: redeploy f15c2f3 pinned (deployment f09b4aea is REMOVED; redeploy from source at f15c2f3).
+
+## Polish programme — Stage 2 LAND: frontend batch F1–F6 (2026-11-29)
+- Branch polish/frontend-batch (a47c033) rebased onto frontend main 7ca0647 with no conflicts. Landed on frontend main as 9b78c52 (fast-forward). Pushed.
+- Rebase care points: the 12px conduce-stack gap (space-y-3, ConducePanel) and the item-select checkboxes are unchanged. F1 only adds max-md:h-11 to the conduce input class.
+- vitest: 248 passed / 248 (238 baseline + 10 batch tests), 28 files.
+- tsc: exit 0.
+- eslint: 0 errors. 22 warnings; per-file counts identical to main (no warning added by the batch).
+- ui:gate (merged tree, own numbers): exit 0. touch360 probes 726 / pass 726 / miss 0 / controlsWithoutZone 0. desktop1280LeakingZones 0. dialogsNotOpened []. Required-open dialogs checked 18. GATE PASS.
+- Railway: no deployment fired. Frontend latest stays 81864a1c (bc5bb6d).
+- Rollback after a later deploy: redeploy bc5bb6d pinned (deployment 81864a1c).
+- Sam's combined production sweep follows both polish deploys. Deploys are separate words.
