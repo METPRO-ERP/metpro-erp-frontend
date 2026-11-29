@@ -904,13 +904,14 @@ Usar una plantilla en una cotización:
 
 ### Qué es
 
-Es la página de configuración del sistema. Solo la ven los administradores. Reúne cinco áreas:
+Es la página de configuración del sistema. Solo la ven los administradores. Reúne seis áreas:
 
 - Usuarios
 - Encabezados PDF
-- Plantillas
-- Sello
-- Términos
+- Plantillas de cotización
+- Sello empresarial
+- Términos y condiciones
+- Secuencia fiscal (NCF)
 
 [Captura: pantalla Ajustes]
 
@@ -922,30 +923,54 @@ Solo administradores. Si otro rol abre la página, el sistema muestra: "Solo los
 
 Usuarios: vea el capítulo 1.
 
-Sello de la empresa:
+Encabezados PDF:
 
-1. Abra **Sello**. Título: **Sello de la empresa**.
-2. Presione **Subir sello** o **Reemplazar sello**. El archivo debe ser PNG o JPG, de máximo 5 MB. El fondo blanco se vuelve transparente.
-3. Marque o desmarque **Imprimir el sello por defecto**. Esa casilla viene marcada por defecto en cada documento. Puede cambiarla al generar el PDF.
-
-Encabezado de documentos:
-
-1. Abra **Encabezados PDF**. Título: **Encabezado de documentos**.
+1. Abra **Encabezados PDF**.
 2. Escriba el texto en **Texto de la portada**. La portada es la página 1 de las cotizaciones y facturas en PDF.
 3. Para insertar un campo, use **Insertar campo**. Los campos son Cliente, Contacto, Preparado por y Fecha. Se llenan solos al generar el PDF.
 4. El texto entre [[ y ]] solo aparece si la cotización tiene nota.
 
+Plantillas de cotización: vea el capítulo 13.
+
+Sello empresarial:
+
+1. Abra **Sello empresarial**.
+2. Presione **Subir sello** o **Reemplazar sello**. El archivo debe ser PNG o JPG, de máximo 5 MB. El fondo blanco se vuelve transparente.
+3. Marque o desmarque **Imprimir el sello por defecto**. Esa casilla viene marcada en cada documento. Puede cambiarla antes de generar el PDF.
+
 Términos y condiciones:
 
-1. Abra **Términos**. Título: **Términos y Condiciones**.
+1. Abra **Términos y condiciones**.
 2. Marque **Incluir en las cotizaciones (PDF)** o **Incluir en las facturas (PDF)** si la página debe aparecer.
 3. Si las casillas están desmarcadas, los PDF no incluyen la página.
 
-Plantillas: vea el capítulo 13.
+Secuencia fiscal (NCF):
+
+Qué muestra el lote activo:
+
+- **Próximo NCF** (el número siguiente).
+- **Desde** y **Hasta** (el rango del lote).
+- **Vence el** (la fecha de vencimiento del lote).
+- **Números restantes**.
+- **Estado** del lote.
+
+Activar un lote nuevo:
+
+1. Presione **Activar secuencia**.
+2. Complete **Serie**, **Próximo número** y **Repita el próximo número**.
+3. Complete **Desde**, **Hasta** y **Vencimiento del lote**.
+4. Guarde.
+
+Avisos del lote:
+
+- Si el lote vence en menos de 30 días, el sistema muestra: "La secuencia vence en menos de 30 días".
+- Si quedan menos de 20 números, el sistema muestra: "Quedan menos de 20 números en la secuencia".
+- Si no hay lote activo, el sistema muestra: "No hay secuencia fiscal activa".
 
 ### Reglas que no se pueden romper
 
-- Solo un administrador cambia el sello, el encabezado, los términos y los paquetes de plantillas.
+- Solo un administrador cambia el sello, los encabezados, los términos, las plantillas de cotización y la secuencia fiscal.
+- Un lote de secuencia fiscal se bloquea al emitir el primer NCF. Después no se puede cambiar.
 - El texto de términos de ejemplo debe revisarse con su asesor legal antes de activar la página en los PDF.
 
 ### Errores comunes y qué hacer
@@ -957,6 +982,7 @@ Plantillas: vea el capítulo 13.
 | "Solo los administradores pueden editar el encabezado." | Pida el cambio a un administrador. |
 | "Solo los administradores pueden editar los términos." | Pida el cambio a un administrador. |
 | "Aún no hay un sello cargado." | Suba un sello con **Subir sello**. |
+| "No hay secuencia fiscal activa" | Avise a un administrador para activar un lote. |
 
 ---
 
