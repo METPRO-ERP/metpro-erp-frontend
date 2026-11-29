@@ -475,3 +475,12 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - HTTP 5xx, last 1h: 0.00% (0 of 113 requests).
 - Production check by Sam: pending (app health, invoice list, F-10039 and dummy item unchanged).
 - Rollback: pin 9231af3, redeploy dd3b8016.
+
+## Invoice-linked stock — Step 2 BUILD (2026-11-28)
+- Branch feat/invoice-link-step2 at b6548ff, based on frontend main ee553be. Pushed to origin. Not landed, not deployed.
+- Contract: backend f15c2f3 (addendum): movement list source_type/source_id; options invoice_link; flag writes refused FEATURE_DISABLED while switch off.
+- Built: item flag control (admin, shown only with the switch on, reasons when unavailable: no product, lot-tracked, inactive); item history Origen column and "Salida por factura" label (switch on only); stock exceptions on inventory page and invoice detail (admin, switch on), resolve against movement id + note, resolved rows readable; Spanish messages for the Step 2 codes; product and invoice delete refusals mapped.
+- Rider: Anular hidden on reversal rows (kind void).
+- Gates: vitest 238 passed (222 baseline + 16 new); tsc clean; eslint 0 errors on touched files (9 pre-existing warnings untouched); npm run ui:gate GATE PASS (exit 0): tap-target 726/726 at 360px, controlsWithoutZone 0, desktop leaking zones 0, dialogs not opened none, required-open dialogs checked 18. Gate runs with INVENTORY_INVOICE_LINK_ENABLED on (gate.sh only); seed adds linked product, driven item, one open exception on invoice 1.
+- Switch-off proof: not run as a live gate. Ruled: Sam's production check after the dark deploy is the live proof (no flag control, no Origen column, no exceptions panel; rider on M-000004).
+- Deploy: separate word. Requires addendum land/deploy (done: f15c2f3 / f09b4aea) and Step 2 land/deploy words.
