@@ -411,3 +411,8 @@ Tidy items closed before the Step 3 word:
 (c) Pre-existing guard-test failure diagnosed: test_ledger_rows_cannot_be_updated_or_deleted, line UPDATE inv_movements SET occurred_on = current_date - 1. Server clock is UTC; business date is New York. After about 20:00 New York time, server current_date is one day ahead of the business date, so current_date - 1 equals the stored occurred_on. The UPDATE changes nothing, the guard never fires, and the test sees no exception. Fixed: fixed past date DATE '2000-01-01'. Confirmed live at 21:14 ET (server current_date 2026-11-29, business date 2026-11-28).
 Full backend suite on the branch: 1,817 passed, 23 skipped, 0 failed (was 1 failed on clean main a4092d0 and on the Step 1 commit).
 Not in this step: landing, applying the migration to production, deploying, the switch row, Step 2 frontend, Step 3 live test. Each on its own word.
+
+## Invoice-linked stock — Stage 1 LAND (2026-11-28)
+- Backend main fast-forwarded a4092d0 -> 9231af3 (origin/main pushed). Suite on landed tree: 1,817 passed, 23 skipped, 0 failed (after Postgres restart; first run invalid).
+- No Railway deployment fired from the push: latest deployment 549496e8 SUCCESS on a4092d0.
+- Switch INVENTORY_INVOICE_LINK_ENABLED: absent. Rollback: none needed (no code deployed).
