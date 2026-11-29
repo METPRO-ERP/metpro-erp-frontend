@@ -214,9 +214,9 @@ function Detalle({ isAdmin }: { isAdmin: boolean }) {
                       <td className={dt.td}>{MOVEMENT_KIND_LABELS[m.kind] ?? m.kind}</td>
                       <td className={dt.tdTrunc} title={m.reason ?? m.note ?? ""}>{m.reason ?? m.note ?? "—"}</td>
                       <td className={dt.tdRight}>{money(m.value)}</td>
-                      <td className={dt.td}>{m.voided_at ? "Anulado" : "Vigente"}</td>
+                      <td className={dt.td}>{m.voided ? "Anulado" : "Vigente"}</td>
                       <td className={dt.td}>
-                        {!m.voided_at && voidingId !== m.id && (
+                        {!m.voided && voidingId !== m.id && (
                           <Button variant="ghost" onClick={() => { setVoidError(null); setVoidReason(""); setVoidingId(m.id); }}>Anular</Button>
                         )}
                         {voidingId === m.id && (

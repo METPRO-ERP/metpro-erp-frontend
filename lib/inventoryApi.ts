@@ -214,7 +214,7 @@ export interface InvMovementRow {
   project_id: number | null;
   reason: string | null;
   note: string | null;
-  voided_at: string | null;
+  voided: boolean;
   line_count: number;
   value: number;
 }
