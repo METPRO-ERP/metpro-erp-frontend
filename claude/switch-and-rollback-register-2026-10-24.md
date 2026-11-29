@@ -601,3 +601,9 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - Earlier failed runs, all resolved: 46275409950 (baseline 108e316), 46275491436 (c413e6b), 46276130094 (red 2b051d9): psql 16 not locatable. 46276612781 (fe88592): psql resolved to 18.7 (fixed in bdbf9f9).
 - Railway frontend (ddc5e8bc): latest deployment unchanged, b74a40dc-afac-4223-b60c-29b2fd204f1b, SUCCESS, commit 9b78c52. No app, lib, or component code changed between 9b78c52 and main, so no deploy is required.
 - Closed: C1 (D10 Option A). Polish programme closed (backend a087310 and frontend 9b78c52 deployed).
+
+## Delete-quote modal copy fix — LANDED on main (2026-11-29)
+- Landed: fix/delete-quote-modal-copy at 387c9b7 (fast-forward of main 7ab127a). Invoiced branch of DeleteQuoteModal mirrors the backend ("La cotización tiene una factura y no se puede eliminar"), no confirm button in that branch. Refused delete shows the backend message as-is. Draft/Rejected flow unchanged.
+- Merged-tree gates: tsc exit 0; vitest 248/248; eslint 0 errors (4 pre-existing warnings in app/quotes/page.js); ui:gate PASS, touch 726/726, controlsWithoutZone 0, required dialogs 18/18.
+- Switches: none. No variable change.
+- Rollback for this frontend release: redeploy b74a40dc-afac-4223-b60c-29b2fd204f1b (commit 9b78c52).
