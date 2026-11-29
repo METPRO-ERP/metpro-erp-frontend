@@ -673,7 +673,7 @@ Son análisis de cotizaciones, ingresos, clientes, proyectos, gastos y productos
 
 ### Quién lo puede usar
 
-Todos los usuarios con sesión iniciada. [No verificado: confirmar si algún reporte está restringido por rol.]
+Todos los usuarios con sesión iniciada.
 
 ### Paso a paso
 
@@ -690,7 +690,7 @@ Generar un reporte:
    - Rentabilidad de Productos
    - Variación del Proyecto
 3. Elija el rango de fechas. Si no lo elige, el sistema muestra: "Seleccione las fechas de inicio y fin".
-4. Si el reporte lo permite, elija **Cliente**. Use **Todos los clientes** para ver todos.
+4. Elija **Cliente** si el reporte lo admite. El filtro **Cliente** aplica a seis de los ocho reportes. No aplica a **Gastos por Categoría** ni a **Rentabilidad de Productos**. Use **Todos los clientes** para ver todos los clientes.
 5. Presione **Generar reporte**.
 6. Para guardar el resultado, presione **Exportar CSV**.
 
