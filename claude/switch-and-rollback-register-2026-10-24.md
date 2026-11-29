@@ -484,3 +484,10 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - Gates: vitest 238 passed (222 baseline + 16 new); tsc clean; eslint 0 errors on touched files (9 pre-existing warnings untouched); npm run ui:gate GATE PASS (exit 0): tap-target 726/726 at 360px, controlsWithoutZone 0, desktop leaking zones 0, dialogs not opened none, required-open dialogs checked 18. Gate runs with INVENTORY_INVOICE_LINK_ENABLED on (gate.sh only); seed adds linked product, driven item, one open exception on invoice 1.
 - Switch-off proof: not run as a live gate. Ruled: Sam's production check after the dark deploy is the live proof (no flag control, no Origen column, no exceptions panel; rider on M-000004).
 - Deploy: separate word. Requires addendum land/deploy (done: f15c2f3 / f09b4aea) and Step 2 land/deploy words.
+
+## Invoice-linked stock Step 2 — Stage 1 LAND (2026-11-28)
+- Landed b6548ff onto frontend main by merge commit bc5bb6d (no-ff). Non-register diff vs b6548ff: empty (landed tree equals gated tree).
+- Re-run on landed tree: vitest 238 passed; tsc exit 0; eslint 0 errors (9 pre-existing warnings).
+- Railway: no deployment fired from the push. Latest before pin: 12eb1cc6 SUCCESS on 4d2c178 (metpro-erp-frontend, project unique-endurance).
+- Switch INVENTORY_INVOICE_LINK_ENABLED: backend variable, absent; this stretch touches no backend.
+- Rollback: pin 4d2c178 (deployment 12eb1cc6).
