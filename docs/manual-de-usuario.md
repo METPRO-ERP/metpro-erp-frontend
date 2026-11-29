@@ -806,7 +806,7 @@ Estado de esta sección: el módulo **RFQ** está disponible. Las órdenes de co
 
 ### Quién lo puede usar
 
-Todos los usuarios con sesión iniciada. [No verificado: confirmar si algún rol tiene restricciones.]
+Todos los usuarios con sesión iniciada.
 
 ### Paso a paso
 
@@ -853,7 +853,7 @@ Estados del RFQ (en pantalla):
 | "Este RFQ ya fue enviado. Vuélvalo a borrador para editarlo." | Presione **Volver a borrador** y luego edite. |
 | "Agregue al menos un artículo" | Agregue un artículo antes de guardar. |
 | "No hay RFQ todavía." | No hay RFQ creados. Presione **Nuevo RFQ**. |
-| "Esta sección no está disponible." | El módulo no está activo para su cuenta. Avise a un administrador. |
+| "Esta sección no está disponible." | El módulo RFQ está desactivado en el sistema. Avise a un administrador. |
 | "No se pudo generar el PDF: ..." | Repita la acción. Si el error continúa, avise a un administrador. |
 
 ---
