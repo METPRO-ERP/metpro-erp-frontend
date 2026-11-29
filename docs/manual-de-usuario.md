@@ -887,3 +887,63 @@ Usar una plantilla en una cotización:
 | "Todavía no hay plantillas. Un administrador puede crearlas en la página de plantillas." | Avise a un administrador. |
 
 ---
+
+## 14. Ajustes
+
+### Qué es
+
+Es la página de configuración del sistema. Solo la ven los administradores. Reúne cinco áreas:
+
+- Usuarios
+- Encabezados PDF
+- Plantillas
+- Sello
+- Términos
+
+[Captura: pantalla Ajustes]
+
+### Quién lo puede usar
+
+Solo administradores. Si otro rol abre la página, el sistema muestra: "Solo los administradores pueden ver los ajustes."
+
+### Paso a paso
+
+Usuarios: vea el capítulo 1.
+
+Sello de la empresa:
+
+1. Abra **Sello**. Título: **Sello de la empresa**.
+2. Presione **Subir sello** o **Reemplazar sello**. El archivo debe ser PNG o JPG, de máximo 5 MB. El fondo blanco se vuelve transparente.
+3. Marque o desmarque **Imprimir el sello por defecto**. Esa casilla viene marcada por defecto en cada documento. Puede cambiarla al generar el PDF.
+
+Encabezado de documentos:
+
+1. Abra **Encabezados PDF**. Título: **Encabezado de documentos**.
+2. Escriba el texto en **Texto de la portada**. La portada es la página 1 de las cotizaciones y facturas en PDF.
+3. Para insertar un campo, use **Insertar campo**. Los campos son Cliente, Contacto, Preparado por y Fecha. Se llenan solos al generar el PDF.
+4. El texto entre [[ y ]] solo aparece si la cotización tiene nota.
+
+Términos y condiciones:
+
+1. Abra **Términos**. Título: **Términos y Condiciones**.
+2. Marque **Incluir en las cotizaciones (PDF)** o **Incluir en las facturas (PDF)** si la página debe aparecer.
+3. Si las casillas están desmarcadas, los PDF no incluyen la página.
+
+Plantillas: vea el capítulo 13.
+
+### Reglas que no se pueden romper
+
+- Solo un administrador cambia el sello, el encabezado, los términos y los paquetes de plantillas.
+- El texto de términos de ejemplo debe revisarse con su asesor legal antes de activar la página en los PDF.
+
+### Errores comunes y qué hacer
+
+| Mensaje o situación | Qué hacer |
+|---|---|
+| "El archivo supera el máximo de 5 MB." | Use un archivo más pequeño. |
+| "Solo los administradores pueden cambiar el sello." | Pida el cambio a un administrador. |
+| "Solo los administradores pueden editar el encabezado." | Pida el cambio a un administrador. |
+| "Solo los administradores pueden editar los términos." | Pida el cambio a un administrador. |
+| "Aún no hay un sello cargado." | Suba un sello con **Subir sello**. |
+
+---
