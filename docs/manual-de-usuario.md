@@ -337,8 +337,9 @@ Aprobar, rechazar y convertir (administrador):
 
 Eliminar una cotización:
 
-1. Presione **Eliminar**.
-2. Confirme. Si la cotización ya fue convertida, el sistema advierte: "Al eliminar esta cotización también se eliminará la factura asociada. Esta acción no se puede deshacer."
+1. Solo se pueden eliminar cotizaciones en **Borrador** o **Rechazada**.
+2. Presione **Eliminar** y confirme.
+3. Si la cotización tiene una factura, el sistema no la elimina. Muestra: "La cotización tiene una factura y no se puede eliminar".
 
 Estados de la cotización:
 
@@ -357,13 +358,15 @@ Estados de la cotización:
 - Una cotización rechazada no se puede reabrir. Para rehacerla, use **Duplicar**.
 - Una cotización finalizada tiene los artículos y cargos bloqueados.
 - Convertir en factura no se puede deshacer.
-- [No verificado: al eliminar una cotización con factura se elimina la factura. Si esa factura tiene NCF, la regla de la factura con NCF debe prevalecer. Confirmar en la aplicación antes de publicar.]
+- Solo se eliminan cotizaciones en Borrador o Rechazada. Una cotización con factura no se elimina.
 
 ### Errores comunes y qué hacer
 
 | Mensaje o situación | Qué hacer |
 |---|---|
 | "Solo las cotizaciones en Borrador se pueden editar." | Duplique la cotización para hacer cambios. |
+| "La cotización tiene una factura y no se puede eliminar" | La factura existe y la cotización no se elimina. Use **Ver factura** para revisarla. |
+| "Solo se pueden eliminar cotizaciones en Borrador o Rechazadas" | Solo se eliminan cotizaciones en Borrador o Rechazada. |
 | "Seleccione un cliente" | Elija un cliente antes de guardar. |
 | "Esa fecha ya pasó. La cotización quedaría vencida." | Cambie la fecha **Válida hasta**. |
 | "Error al guardar la cotización. Intente de nuevo." | Repita la acción. Si el error continúa, avise a un administrador. |
