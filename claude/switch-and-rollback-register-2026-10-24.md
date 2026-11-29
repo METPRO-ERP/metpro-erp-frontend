@@ -511,3 +511,15 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - Frontend: untouched.
 - SQL rollback: NO from this point. The switch is the rollback: unset INVENTORY_INVOICE_LINK_ENABLED (or set false) and redeploy.
 - Next: Stage 2 live test (Sam, TEST-INV-001). Stage 3 close-out pending.
+
+## Invoice-linked stock Step 3 — Stage 3 CLOSE-OUT live test (2026-11-29)
+- Switch: INVENTORY_INVOICE_LINK_ENABLED=true on backend production since deployment 36a803b0 (f15c2f3, SUCCESS). Rollback: unset or false, then redeploy. No SQL rollback.
+- Live test on TEST-INV-001, run by Sam in production (Sam-verified in the app). Result: PASS on all three scenarios.
+- Scenario 1 (quote A, 10 units, full conversion): invoice F-10043 (id 20) posted with next NCF. Automatic issue M-000005 (issue_job, source invoice, source_id 20) of 10 units at the average RD$100. Stock 60 units / RD$6,000. Origen visible.
+- Scenario 2 (cancel F-10043): reversal M-000006 (kind void, reverses M-000005) restores 70 units / RD$7,000. created_by system:invoice-cancel (read-back confirmed).
+- Scenario 3 (quote B, 999 units, conversion): invoice F-10044 posted with NCF. No issue movement (no partial posting). INVENTORY_STOCK_SHORT exception open on F-10044 and in the Inventario panel. Invoice and exception kept as evidence.
+- Resulting state (reported by Sam): batch next B0100000331, 24 remaining; 17 invoices, 33 quotes, 6 movements, 1 open exception (F-10044).
+- Read-back (Supabase, 2026-11-29): M-000004 void (pre-existing, reverses M-000003, manual, admin); M-000005 issue_job invoice 20, voided_at set by the cancellation; M-000006 void, created_by system:invoice-cancel.
+- Backend HTTP, last 1h at close-out read: 5xx 0.00% (0 of 561); 4xx 0. The window is 1h, not the full activation window.
+- Frontend: untouched in Step 3.
+- Open: frontend 4xx (52 in an earlier 4h window) not investigated. Server Action stale-client error from the Step 2 deploy not investigated.
