@@ -781,3 +781,67 @@ Valor del inventario:
 | "Sin lotes registrados." | El artículo no tiene lotes todavía. |
 
 ---
+
+## 12. RFQ
+
+### Qué es
+
+Es la solicitud de cotización que se envía a un suplidor para pedir precios. Un RFQ lista los artículos que se necesitan. El PDF lleva el nombre de quien lo firma. No muestra precios.
+
+Estado de esta sección: el módulo **RFQ** está disponible. Las órdenes de compra (P.O) no están disponibles en esta versión. Este capítulo solo documenta RFQ.
+
+[Captura: pantalla Solicitudes de cotización]
+
+### Quién lo puede usar
+
+Todos los usuarios con sesión iniciada. [No verificado: confirmar si algún rol tiene restricciones.]
+
+### Paso a paso
+
+Crear un RFQ:
+
+1. Entre a **RFQ / P.O** y presione **Nuevo RFQ**.
+2. Complete **Título**.
+3. Elija **Facturar a** y **Condiciones de pago** si los necesita.
+4. En **Elegir suplidor**, elija el suplidor. Si la lista está vacía, no hay suplidores registrados.
+5. Busque el artículo con **Buscar producto para agregar** y agréguelo. Si no hay artículos, el sistema muestra: "Busque un producto arriba para agregarlo."
+6. Complete **Cantidad** y **Unidad** de cada artículo. Use **Quitar** para quitar un artículo.
+7. Complete **Notas** si las necesita.
+8. Presione **Crear RFQ**. El sistema muestra: "RFQ creado".
+
+Enviar un RFQ:
+
+1. Descargue el documento con **Descargar PDF**.
+2. Envíelo al suplidor por fuera del sistema.
+3. Presione **Marcar como enviada**. El sistema muestra: "RFQ marcado como enviado".
+
+Editar un RFQ:
+
+1. Si el RFQ está enviado, presione **Volver a borrador**.
+2. Cambie los datos y presione **Guardar cambios**.
+
+Estados del RFQ (en pantalla):
+
+| Estado | Significado |
+|---|---|
+| Borrador | Puede editarse. |
+| Enviada | Ya se marcó como enviada. |
+| Convertida | Convertida. |
+
+### Reglas que no se pueden romper
+
+- Un RFQ enviado no se edita. Para editarlo, vuelva a borrador.
+- El PDF del RFQ no muestra precios.
+- Un RFQ eliminado no se recupera. El sistema pide confirmación: "¿Eliminar este RFQ?"
+
+### Errores comunes y qué hacer
+
+| Mensaje o situación | Qué hacer |
+|---|---|
+| "Este RFQ ya fue enviado. Vuélvalo a borrador para editarlo." | Presione **Volver a borrador** y luego edite. |
+| "Agregue al menos un artículo" | Agregue un artículo antes de guardar. |
+| "No hay RFQ todavía." | No hay RFQ creados. Presione **Nuevo RFQ**. |
+| "Esta sección no está disponible." | El módulo no está activo para su cuenta. Avise a un administrador. |
+| "No se pudo generar el PDF: ..." | Repita la acción. Si el error continúa, avise a un administrador. |
+
+---
