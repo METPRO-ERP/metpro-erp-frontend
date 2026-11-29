@@ -577,3 +577,10 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - Fix commit on feat/d10-ci-gate: fe88592. Red control still in place (2b051d9 app code unchanged by this commit).
 - Pending: red proof run for fe88592 (must reach "Run ui:gate" and fail with controlsWithoutZone = 2). Then green commit (remove dashboard control), green run must show probe count 726 in the log.
 - Caveat: the earlier local stable run (Playwright 1.65.1, Chromium 158 via scratch path) is not the CI run. CI is the authority.
+
+## D10 Option A — CI build fix 2: psql version (2026-11-29)
+- Run 46276612781 (fe88592): backend checkout with BACKEND_REPO_TOKEN OK (1s). PGDG installed postgresql-client-16 (16.16). Version check resolved plain psql to 18.7. Step failed as designed. Run ui:gate skipped.
+- Cause: pg_wrapper runs the newest installed psql regardless of cluster settings. A v18 client was present on the runner image (not pulled by postgresql-client-16; the runner-image origin is not verifiable from this session).
+- Fix (workflow only): the psql step removes every installed postgresql-client-<n> other than 16, then fails if more than one binary version remains under /usr/lib/postgresql. Version check unchanged.
+- Fix commit on feat/d10-ci-gate: bdbf9f9. Red control still in place.
+- Pending: red proof run for bdbf9f9 (must reach "Run ui:gate" and fail with controlsWithoutZone = 2). Green commit only after Sam confirms red.
