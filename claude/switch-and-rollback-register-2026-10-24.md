@@ -558,3 +558,15 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - Frontend HTTP, last 1h after deploy: 5xx 0.00% (0 of 404); 4xx 1 (not material, not investigated in this stage).
 - Discrepancy: the Railway deployment message for b74a40dc quotes "vitest 196/196, ui:gate 584/584". Those are branch-era numbers. The merged-tree gates recorded in Stage 2 LAND are vitest 248/248 and ui:gate 726/726 (controlsWithoutZone 0, dialogs 18/18). The deployed code is the same commit 9b78c52.
 - Rollback: redeploy bc5bb6d pinned (deployment 81864a1c, previously live).
+
+## D10 Option A — CI build: ui:gate workflow (2026-11-29)
+- Branch feat/d10-ci-gate, commit 108e316 (workflow only). Pushed. ci.yml unchanged.
+- File: .github/workflows/ui-gate.yml. Triggers: pull_request, push to main. Job timeout 20 min. Permissions contents: read.
+- Backend checkout: METPRO-ERP/metpro-erp-backend-v2 with secret BACKEND_REPO_TOKEN (fine-grained, Contents read-only, expires 2027-11-30). Path: backend.
+- Postgres 16 service, postgres/postgres, localhost:5432. Gate DB metpro_gate, created fresh by gate.sh. Throwaway values only. No production credentials, no Railway, no deploy.
+- Python 3.12 with backend requirements.txt and requirements-dev.txt. Node 22. psql client 16 from apt.
+- Playwright pinned 1.65.1 (newest stable at build time). Chromium via playwright install --with-deps.
+- BACKEND_DIR = workspace/backend. npm run ui:gate is the job's failure condition.
+- Local stable run (before push): playwright 1.65.1, gate exit 0. touch360 726/726, controlsWithoutZone 0, desktop1280LeakingZones 0, dialogs not opened []. Required-open dialogs checked 18. GATE PASS. Result matches the alpha run exactly.
+- Local caveat: the sandbox cannot download the Chromium build that 1.65.1 expects (chromium 159). The local run used the preinstalled Chromium 158 through a scratch browser path. The CI run installs the browser through Playwright and is the authority.
+- Draft PR: NOT opened. The session cannot open PRs on METPRO-ERP/metpro-erp-frontend (same-named fabianespinal repo is attached). Red proof and green proof: pending a PR run.
