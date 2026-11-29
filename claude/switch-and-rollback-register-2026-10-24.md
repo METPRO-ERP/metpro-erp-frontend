@@ -465,3 +465,13 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - Scope: movement list source_type/source_id; options invoice_link; flag writes refused FEATURE_DISABLED while switch off.
 - Switch INVENTORY_INVOICE_LINK_ENABLED: absent.
 - Rollback: redeploy 9231af3 pinned (dd3b8016).
+
+## Invoice-linked stock addendum — Stage 2 DEPLOY (2026-11-29)
+- Backend service pinned to f15c2f3 (METPRO-ERP/metpro-erp-backend-v2 main, staged=false).
+- Deployment f09b4aea-8517-447a-b389-dd398fb15332: SUCCESS, commit f15c2f3 (SHA match).
+- Start log clean: HTTP access lines only, no tracebacks.
+- INVENTORY_INVOICE_LINK_ENABLED: ABSENT (list-variables). Not set.
+- No migration in this stretch.
+- HTTP 5xx, last 1h: 0.00% (0 of 113 requests).
+- Production check by Sam: pending (app health, invoice list, F-10039 and dummy item unchanged).
+- Rollback: pin 9231af3, redeploy dd3b8016.
