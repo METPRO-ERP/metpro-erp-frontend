@@ -551,3 +551,10 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - Backend HTTP, last 1h after deploy: 5xx 0.00% (0 of 302); 4xx 0.
 - Variables: 46 names, same set as before the deploy (INVENTORY_INVOICE_LINK_ENABLED present). Values are not readable through the connector. No variable was set in this stretch.
 - Rollback: redeploy f15c2f3 pinned (deployment 36a803b0 on f15c2f3, previously live).
+
+## Polish programme — Stage 2 DEPLOY: frontend 9b78c52 (2026-11-29)
+- metpro-erp-frontend (project unique-endurance e5f268ea, service ddc5e8bc, production) pinned to 9b78c52 (repo METPRO-ERP/metpro-erp-frontend, branch main, commitSha pinned, staged=false).
+- Deployment b74a40dc-afac-4223-b60c-29b2fd204f1b: SUCCESS, commit 9b78c52 (SHA match). Start log clean: Next.js 16.1.5 ready in 352ms.
+- Frontend HTTP, last 1h after deploy: 5xx 0.00% (0 of 404); 4xx 1 (not material, not investigated in this stage).
+- Discrepancy: the Railway deployment message for b74a40dc quotes "vitest 196/196, ui:gate 584/584". Those are branch-era numbers. The merged-tree gates recorded in Stage 2 LAND are vitest 248/248 and ui:gate 726/726 (controlsWithoutZone 0, dialogs 18/18). The deployed code is the same commit 9b78c52.
+- Rollback: redeploy bc5bb6d pinned (deployment 81864a1c, previously live).
