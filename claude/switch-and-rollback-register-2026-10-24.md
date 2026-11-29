@@ -544,3 +544,10 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - Railway: no deployment fired. Frontend latest stays 81864a1c (bc5bb6d).
 - Rollback after a later deploy: redeploy bc5bb6d pinned (deployment 81864a1c).
 - Sam's combined production sweep follows both polish deploys. Deploys are separate words.
+
+## Polish programme — Stage 1 DEPLOY: backend a087310 (2026-11-29)
+- metpro-erp-backend-v2 (project 40f06299, service 3f386771, production) pinned to a087310 (repo METPRO-ERP/metpro-erp-backend-v2, branch main, commitSha pinned, staged=false).
+- Deployment 297221b7-8c10-4194-b615-34827f7b651b: SUCCESS, commit a087310 (SHA match). Start log clean: uvicorn startup complete on :8080. Pydantic orm_mode warning only (pre-existing).
+- Backend HTTP, last 1h after deploy: 5xx 0.00% (0 of 302); 4xx 0.
+- Variables: 46 names, same set as before the deploy (INVENTORY_INVOICE_LINK_ENABLED present). Values are not readable through the connector. No variable was set in this stretch.
+- Rollback: redeploy f15c2f3 pinned (deployment 36a803b0 on f15c2f3, previously live).
