@@ -220,7 +220,7 @@ Eliminar un cliente:
 
 - Eliminar un cliente no se puede deshacer.
 - Para crear una cotización, el cliente debe tener al menos un contacto. Si no tiene contactos, el sistema muestra: "Este cliente no tiene contactos. Agregue contactos desde la página de Clientes."
-- Los cambios en un cliente no alteran las cotizaciones ni facturas ya emitidas. [No verificado: confirmar en la aplicación.]
+- Los cambios en un cliente se reflejan en las cotizaciones y facturas ya emitidas. El sistema lee los datos del cliente en vivo.
 
 ### Errores comunes y qué hacer
 
