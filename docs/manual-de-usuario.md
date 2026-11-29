@@ -874,7 +874,7 @@ Ver las plantillas: todos los usuarios con sesión iniciada. Crear o editar paqu
 
 Crear un paquete (administrador):
 
-1. Entre a **Ajustes** y abra **Plantillas**.
+1. Entre a **Ajustes** y abra **Plantillas de cotización**.
 2. Presione **Crear paquete**.
 3. En **Nuevo paquete de plantilla**, complete **Nombre del paquete \***. Es obligatorio.
 4. Complete **Descripción** si la necesita.
@@ -888,7 +888,7 @@ Usar una plantilla en una cotización:
 ### Reglas que no se pueden romper
 
 - Solo un administrador crea o edita paquetes.
-- Cambiar un paquete no cambia las cotizaciones ya creadas. [No verificado: confirmar en la aplicación.]
+- Cambiar un paquete no cambia las cotizaciones ya creadas. Las líneas se copian al crear cada cotización.
 
 ### Errores comunes y qué hacer
 
