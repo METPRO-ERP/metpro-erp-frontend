@@ -845,3 +845,45 @@ Estados del RFQ (en pantalla):
 | "No se pudo generar el PDF: ..." | Repita la acción. Si el error continúa, avise a un administrador. |
 
 ---
+
+## 13. Plantillas de cotización
+
+### Qué es
+
+Son paquetes de plantillas que sirven de base para crear cotizaciones. Cada paquete define categorías y productos, con cantidades por defecto. Si un paquete está vacío, las cotizaciones creadas desde él empiezan sin ítems.
+
+[Captura: pantalla Paquetes de plantillas]
+
+### Quién lo puede usar
+
+Ver las plantillas: todos los usuarios con sesión iniciada. Crear o editar paquetes: solo administradores. El sistema muestra: "Solo un administrador puede crear o editar paquetes de plantillas."
+
+### Paso a paso
+
+Crear un paquete (administrador):
+
+1. Entre a **Ajustes** y abra **Plantillas**.
+2. Presione **Crear paquete**.
+3. En **Nuevo paquete de plantilla**, complete **Nombre del paquete \***. Es obligatorio.
+4. Complete **Descripción** si la necesita.
+5. Presione **Crear**. El sistema muestra: "Paquete vacío. Las cotizaciones creadas desde él inician sin ítems." si no tiene ítems.
+6. Agregue categorías y productos en el editor del paquete.
+
+Usar una plantilla en una cotización:
+
+1. Al crear una cotización, en **2. Plantilla**, elija el paquete.
+
+### Reglas que no se pueden romper
+
+- Solo un administrador crea o edita paquetes.
+- Cambiar un paquete no cambia las cotizaciones ya creadas. [No verificado: confirmar en la aplicación.]
+
+### Errores comunes y qué hacer
+
+| Mensaje o situación | Qué hacer |
+|---|---|
+| "Aún no hay paquetes de plantillas." | Avise a un administrador para crear un paquete. |
+| "No se pudo crear el paquete de plantilla" | Repita la acción. Si el error continúa, avise a un administrador. |
+| "Todavía no hay plantillas. Un administrador puede crearlas en la página de plantillas." | Avise a un administrador. |
+
+---
