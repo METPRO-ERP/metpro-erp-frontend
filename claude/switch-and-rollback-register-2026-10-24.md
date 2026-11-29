@@ -570,3 +570,10 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - Local stable run (before push): playwright 1.65.1, gate exit 0. touch360 726/726, controlsWithoutZone 0, desktop1280LeakingZones 0, dialogs not opened []. Required-open dialogs checked 18. GATE PASS. Result matches the alpha run exactly.
 - Local caveat: the sandbox cannot download the Chromium build that 1.65.1 expects (chromium 159). The local run used the preinstalled Chromium 158 through a scratch browser path. The CI run installs the browser through Playwright and is the authority.
 - Draft PR: NOT opened. The session cannot open PRs on METPRO-ERP/metpro-erp-frontend (same-named fabianespinal repo is attached). Red proof and green proof: pending a PR run.
+
+## D10 Option A — CI build fix: psql install (2026-11-29)
+- Runs 46275409950 (baseline 108e316), 46275491436 (c413e6b), 46276130094 (red 2b051d9) failed at "Install psql client": E: Unable to locate package postgresql-client-16 (exit 100). The gate step did not run in any of them. No controlsWithoutZone line was produced. ci.yml on 2b051d9 failed correctly (buttonSystem.test.ts, app/dashboard/page.js).
+- Fix (workflow only): psql 16 installed from the PGDG apt repository (apt.postgresql.org, noble-pgdg). Step fails unless psql reports 16.
+- Fix commit on feat/d10-ci-gate: fe88592. Red control still in place (2b051d9 app code unchanged by this commit).
+- Pending: red proof run for fe88592 (must reach "Run ui:gate" and fail with controlsWithoutZone = 2). Then green commit (remove dashboard control), green run must show probe count 726 in the log.
+- Caveat: the earlier local stable run (Playwright 1.65.1, Chromium 158 via scratch path) is not the CI run. CI is the authority.
