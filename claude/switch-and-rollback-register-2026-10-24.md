@@ -622,3 +622,5 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - ROLLBACK (until Sam's production check passes): redeploy b74a40dc-afac-4223-b60c-29b2fd204f1b (commit 9b78c52).
 - 2026-11-29 (later): Sam's production check PASSED on deployment 348c79c0-b8bf-4fc9-9daf-0d86061b4342 (Eliminar flow verified). Deploy closed. Rollback b74a40dc-afac-4223-b60c-29b2fd204f1b (commit 9b78c52) released; no longer the active rollback target.
 - 2026-11-29 (later): user manual header changed to "Versión 1.0 — 29 de noviembre de 2026." (docs/manual-de-usuario.md, line 3).
+- 2026-11-29 (16:18 ET): Manual + DeleteQuoteModal fix landed (f55dbc0 manual / 387c9b7 modal). Sam's production check PASSED on frontend deployment 348c79c0-b8bf-4fc9-9daf-0d86061b4342 (2026-11-29). Deploy closed; rollback b74a40dc-afac-4223-b60c-29b2fd204f1b (commit 9b78c52) released.
+- 2026-11-29 (16:18 ET): Illustrated edition 1.1 of the user manual (logo + 15 production screen captures) delivered by Sam as PDF. Repo stays the text source of record; captures remain as [Captura: …] markers in docs/manual-de-usuario.md.
