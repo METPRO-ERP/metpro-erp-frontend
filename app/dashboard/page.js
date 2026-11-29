@@ -378,7 +378,6 @@ function RecentCard({ title, empty, rows }) {
   return (
     <div className="rounded-lg border border-line bg-surface p-4 shadow-card">
       <h2 className="mb-2 text-base font-semibold text-ink">{title}</h2>
-      <button type="button" aria-label="c1 red proof control" className="h-5 w-5 bg-red-500" />
       {rows.length === 0 && <p className="text-sm text-muted">{empty}</p>}
       <ul className="divide-y divide-line">
         {rows.map((r) => {
