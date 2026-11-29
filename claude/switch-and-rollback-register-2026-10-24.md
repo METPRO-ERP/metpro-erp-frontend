@@ -589,3 +589,15 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - RED: run 46277108795 on bdbf9f9 (Sam read on GitHub). Failed only at "Run ui:gate" (gate runtime 171s, exit 1). Probes 726, pass 726, controlsWithoutZone 2 (dashboard red-proof control under /dashboard@360 and /login@360), dialogsNotOpened []. Required-open checked 18. Verdict: "GATE FAIL: controlsWithoutZone = 2 (must be 0)". Total run 4m 9s.
 - GREEN commit: 7ae2bf5 on feat/d10-ci-gate (removes the dashboard red-proof control only). Green run pending Sam's read on GitHub; expected probes 726, controlsWithoutZone 0, ci.yml green.
 - Landing of PR #15 (mark ready, merge, confirm push-to-main run) is Sam's word.
+
+## D10 Option A — LANDING (2026-11-29)
+- PR #15 (METPRO-ERP/metpro-erp-frontend, feat/d10-ci-gate → main) merged by Sam in the GitHub UI. Merge commit 7147066, parents cdcee07 and 7ae2bf5. Branch kept.
+- Workflow: .github/workflows/ui-gate.yml (pull_request and push to main). ci.yml unchanged.
+- Playwright pinned 1.65.1 (newest stable at build). Backend checked out with BACKEND_REPO_TOKEN (read-only, expires 2027-11-30).
+- Proof pair (Sam read on GitHub):
+  - RED: run 46277108795 on bdbf9f9. Failed only at "Run ui:gate". Gate runtime 171s, exit 1. probes 726, pass 726, controlsWithoutZone 2 (red-proof control under /dashboard@360 and /login@360), dialogsNotOpened []. Verdict: "GATE FAIL: controlsWithoutZone = 2 (must be 0)". Total run 4m 9s.
+  - GREEN: run 46284529295 on 7ae2bf5 (control removed).
+- Push-to-main after merge: ui-gate run 46285091756, GATE PASS, probes 726, controlsWithoutZone 0, 18 dialogs, 4m 0s. ci run 46285091730, Success.
+- Earlier failed runs, all resolved: 46275409950 (baseline 108e316), 46275491436 (c413e6b), 46276130094 (red 2b051d9): psql 16 not locatable. 46276612781 (fe88592): psql resolved to 18.7 (fixed in bdbf9f9).
+- Railway frontend (ddc5e8bc): latest deployment unchanged, b74a40dc-afac-4223-b60c-29b2fd204f1b, SUCCESS, commit 9b78c52. No app, lib, or component code changed between 9b78c52 and main, so no deploy is required.
+- Closed: C1 (D10 Option A). Polish programme closed (backend a087310 and frontend 9b78c52 deployed).
