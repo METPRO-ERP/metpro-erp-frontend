@@ -276,7 +276,7 @@ Eliminar un producto:
 ### Reglas que no se pueden romper
 
 - Un producto usado en cotizaciones o facturas no se borra. El sistema lo archiva y lo saca del catálogo. El sistema muestra: "Producto archivado: se usa en cotizaciones o facturas y sale del catálogo."
-- Los cambios de precio afectan las cotizaciones nuevas. Las cotizaciones ya emitidas conservan sus precios. [No verificado: confirmar en la aplicación.]
+- Las cotizaciones ya emitidas conservan sus precios. Cada línea guarda su precio al crearse.
 
 ### Errores comunes y qué hacer
 
