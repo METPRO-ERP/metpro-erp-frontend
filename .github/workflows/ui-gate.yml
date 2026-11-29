@@ -66,10 +66,16 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
-      - name: Install psql client
+      - name: Install psql 16 client (PGDG repository)
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-client-16
+          . /etc/os-release
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-16
+          psql --version
+          psql --version | grep -q "psql (PostgreSQL) 16\." || { echo "psql is not version 16"; exit 1; }
 
       - name: Install Playwright (pinned) and Chromium
         run: |
