@@ -613,3 +613,10 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - Marker count in landed file: 0 ("No verificado"). "[Captura: ...]" markers stay (16 occurrences including the intro line).
 - Sam-reviewed; open items settled from code and live app, listed in the commit history of the branch.
 - No code, switch or deployment change. Rendering to PDF is Sam's step.
+
+## Frontend deploy — delete-quote modal fix + user manual (2026-11-29, 18:10 UTC)
+- metpro-erp-frontend (project unique-endurance e5f268ea, service ddc5e8bc, production) pinned to 08a136a60e577921d72c6104c5d0830ac8ab993f (repo METPRO-ERP/metpro-erp-frontend, branch main, commitSha pinned, staged=false). Deploys carried: 387c9b7 (modal copy fix) and docs (manual landing).
+- Deployment 348c79c0-b8bf-4fc9-9daf-0d86061b4342: SUCCESS, commit 08a136a (SHA match). Start log clean: Next.js 16.1.5 ready in 309ms.
+- Frontend HTTP, last 1h: 5xx 0.00% (0 of 666); 4xx 4, not counted, not investigated in this stage.
+- Backend untouched. No variable change.
+- ROLLBACK (until Sam's production check passes): redeploy b74a40dc-afac-4223-b60c-29b2fd204f1b (commit 9b78c52).
