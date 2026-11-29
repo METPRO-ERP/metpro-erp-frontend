@@ -384,7 +384,7 @@ Es el documento de cobro. Una factura se crea al convertir una cotización aprob
 
 ### Quién lo puede usar
 
-Todos los usuarios para ver y consultar facturas. Registrar pagos, anular pagos y administrar la secuencia fiscal están reservados a administradores. [No verificado: confirmar qué roles registran pagos en la aplicación.]
+Todos los usuarios con sesión iniciada pueden ver facturas. Registrar pagos, anular pagos y corregir pagos están reservados a administradores y superadministradores.
 
 ### Paso a paso
 
@@ -407,9 +407,11 @@ Anular un pago:
 2. Escriba el **Motivo**.
 3. Confirme. El pago anulado queda marcado así: "Anulado por <usuario>: <motivo>."
 
-Corregir un pago:
+Corregir un pago (administrador):
 
 1. Presione **Corregir pago** en el pago que necesita cambiar.
+2. Escriba el motivo de la corrección.
+3. Confirme. El sistema anula el pago original con ese motivo y registra el pago corregido, enlazado al pago original, en un solo paso.
 
 Cambiar el estado desde la lista de facturas:
 
@@ -446,9 +448,12 @@ Estados de la factura:
 
 - Una factura con NCF no se elimina. Se cancela o se anula, y el NCF se conserva.
 - El **Recibo** no es un documento fiscal. No reemplaza la factura.
+- Cada recibo pertenece a un solo pago. Un pago anulado no emite recibo.
 - Una factura cancelada no acepta nuevos pagos ni nuevos conduces.
 - Un pago anulado queda registrado con su motivo y el usuario que lo anuló.
 - Una secuencia fiscal vencida o agotada no permite emitir facturas. El sistema muestra: "La secuencia fiscal venció. No se pueden emitir facturas" o "La secuencia fiscal se agotó. No se pueden emitir facturas."
+
+La secuencia fiscal se administra en Ajustes → Secuencia fiscal (NCF).
 
 ### Errores comunes y qué hacer
 
