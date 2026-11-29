@@ -708,3 +708,76 @@ Lectura del reporte "Actividad de clientes":
 | El reporte no muestra datos | Amplíe el rango de fechas o cambie el filtro de cliente. |
 
 ---
+
+## 11. Inventario
+
+### Qué es
+
+Es el control de existencias de materia prima y consumibles. Registra entradas, salidas a trabajo, ajustes y cargas iniciales. También muestra lotes, excepciones de stock y existencias por almacén.
+
+[Captura: pantalla Inventario]
+
+### Quién lo puede usar
+
+Todos los usuarios con sesión iniciada para ver el inventario. Crear y editar artículos está reservado a administradores: "Solo un administrador puede crear artículos." y "Solo un administrador puede editar artículos."
+
+### Paso a paso
+
+Crear un artículo (administrador):
+
+1. Entre a **Inventario** y presione **Nuevo artículo**.
+2. Complete **Código**, **Nombre**, **Unidad** y **Tipo**. El tipo puede ser **Materia prima o consumible**.
+3. Guarde el artículo.
+
+Registrar un movimiento:
+
+1. Abra el artículo y revise **Existencia** y **Costo prom.**
+2. Presione el botón de movimiento y elija el **Tipo de movimiento**:
+   - Entrada
+   - Salida a trabajo
+   - Ajuste
+   - Carga inicial
+3. Complete **Cantidad** y, si es una entrada, **Costo de entrada**.
+4. Escriba **Motivo / nota**.
+5. Guarde. El movimiento aparece en **Movimientos**.
+
+Salidas por factura:
+
+- Una salida por factura se registra al facturar. Aparece con el tipo **Salida por factura**. No se registra a mano. [No verificado: confirmar el flujo en la aplicación.]
+
+Anular un movimiento:
+
+1. En **Movimientos**, abra el movimiento.
+2. Presione **Anular**.
+3. Escriba el motivo y confirme.
+
+Activar o desactivar un artículo:
+
+1. Presione **Desactivar artículo** o **Activar artículo**.
+
+Excepciones de stock:
+
+1. Revise la sección **Excepciones de stock**.
+2. Para resolver una excepción, escriba el **Número de movimiento para resolver excepciones**.
+
+Valor del inventario:
+
+- **Valor total en existencia** muestra el valor del inventario. [No verificado: confirmar qué roles ven los costos.]
+
+### Reglas que no se pueden romper
+
+- El inventario no permite existencias negativas. [No verificado: confirmar el mensaje exacto en la aplicación.]
+- Los costos del inventario son visibles solo para administradores. [No verificado: confirmar en la aplicación.]
+- Un movimiento anulado queda registrado con su motivo.
+
+### Errores comunes y qué hacer
+
+| Mensaje o situación | Qué hacer |
+|---|---|
+| "Solo un administrador puede crear artículos." | Pida la creación a un administrador. |
+| "Solo un administrador puede editar artículos." | Pida el cambio a un administrador. |
+| "No hay artículos registrados." | Cree un artículo o revise los filtros. |
+| "Sin movimientos." | El artículo no tiene movimientos todavía. |
+| "Sin lotes registrados." | El artículo no tiene lotes todavía. |
+
+---
