@@ -523,3 +523,13 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - Backend HTTP, last 1h at close-out read: 5xx 0.00% (0 of 561); 4xx 0. The window is 1h, not the full activation window.
 - Frontend: untouched in Step 3.
 - Open: frontend 4xx (52 in an earlier 4h window) not investigated. Server Action stale-client error from the Step 2 deploy not investigated.
+
+## Polish programme — Stage 1 LAND: backend batch B1/B2 (2026-11-29)
+- Branch polish/backend-batch (06cd79e) rebased onto backend main f15c2f3 with no conflicts. Landed on backend main as a087310 (fast-forward). Pushed.
+- Suite, same environment: clean f15c2f3 = 1,827 passed / 23 skipped / 0 failed (reference). Merged tree a087310 = 1,843 passed / 23 skipped / 0 failed. Delta +16 (the batch's 16 tests), 0 failed.
+- Goldens: no fixture file changed (tests/fixtures unchanged). Existing goldens byte-identical (tests pass unchanged). Five new goldens pinned in tests/test_polish_b1_b2.py (LONG_conduce, MID_dyn, LONG_dyn, MID_cat, LONG_cat).
+- SHORT-case byte-identity re-proven on merged tree: SHORT_conduce 3f7864445a14…, SHORT_dyn 64288c7bb6c9…, SHORT_cat 7b069bfa885b… — equal the pinned values.
+- fonttools pin: requirements.txt unchanged, fonttools==4.62.0.
+- Existing test change: tests/test_doc_chain_signer_categories.py gained one harness attribute (c_margin = 0) on the test stub. No assertion changed.
+- Railway: no deployment fired. Backend latest stays 36a803b0 (f15c2f3).
+- Rollback after a later deploy: redeploy f15c2f3 pinned (deployment f09b4aea is REMOVED; redeploy from source at f15c2f3).
