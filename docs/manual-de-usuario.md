@@ -151,8 +151,8 @@ Tarjetas de módulos. Son diez, en este orden:
 5. Proyectos
 6. Gastos
 7. Reportes
-8. RFQ / P.O
-9. Inventario
+8. Inventario
+9. RFQ / P.O
 10. Ajustes
 
 La tarjeta **Ajustes** solo la ven los administradores.
