@@ -501,3 +501,13 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - Backend: untouched. INVENTORY_INVOICE_LINK_ENABLED absent (backend variable).
 - Rollback: pin 4d2c178 (deployment 12eb1cc6 is removed; redeploy from source at 4d2c178).
 - Sam production check: pending (app health; live switch-off proof: no flag control on item forms, no Origen column, no exceptions panel on Inventario or F-10039; no Anular on M-000004).
+
+## Invoice-linked stock Step 3 — Stage 1 SWITCH ON (2026-11-29)
+- Preconditions: backend main f15c2f3 on production deployment f09b4aea SUCCESS; frontend bc5bb6d on 81864a1c SUCCESS; INVENTORY_INVOICE_LINK_ENABLED absent before the set.
+- Action: INVENTORY_INVOICE_LINK_ENABLED=true set on metpro-erp-backend-v2, production (staged=false). Redeploy triggered.
+- Deployment 36a803b0-4428-44ef-a499-11c40a39e1f7: SUCCESS, commit f15c2f3 (SHA match).
+- Variable read-back: INVENTORY_INVOICE_LINK_ENABLED present (value not shown by the connected app).
+- Backend HTTP, last 1h: 5xx 0.00% (0 of 71); 4xx 0.
+- Frontend: untouched.
+- SQL rollback: NO from this point. The switch is the rollback: unset INVENTORY_INVOICE_LINK_ENABLED (or set false) and redeploy.
+- Next: Stage 2 live test (Sam, TEST-INV-001). Stage 3 close-out pending.
