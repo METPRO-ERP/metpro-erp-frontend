@@ -584,3 +584,8 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - Fix (workflow only): the psql step removes every installed postgresql-client-<n> other than 16, then fails if more than one binary version remains under /usr/lib/postgresql. Version check unchanged.
 - Fix commit on feat/d10-ci-gate: bdbf9f9. Red control still in place.
 - Pending: red proof run for bdbf9f9 (must reach "Run ui:gate" and fail with controlsWithoutZone = 2). Green commit only after Sam confirms red.
+
+## D10 Option A — proof record (2026-11-29)
+- RED: run 46277108795 on bdbf9f9 (Sam read on GitHub). Failed only at "Run ui:gate" (gate runtime 171s, exit 1). Probes 726, pass 726, controlsWithoutZone 2 (dashboard red-proof control under /dashboard@360 and /login@360), dialogsNotOpened []. Required-open checked 18. Verdict: "GATE FAIL: controlsWithoutZone = 2 (must be 0)". Total run 4m 9s.
+- GREEN commit: 7ae2bf5 on feat/d10-ci-gate (removes the dashboard red-proof control only). Green run pending Sam's read on GitHub; expected probes 726, controlsWithoutZone 0, ci.yml green.
+- Landing of PR #15 (mark ready, merge, confirm push-to-main run) is Sam's word.
