@@ -507,8 +507,7 @@ export const es = {
     eliminar: "Eliminar",
     // Eliminar
     eliminarTitulo: "Eliminar cotización",
-    eliminarConFactura: "Esta cotización fue convertida en factura.",
-    eliminarConFacturaAviso: "Al eliminar esta cotización también se eliminará la factura asociada. Esta acción no se puede deshacer.",
+    eliminarConFactura: "La cotización tiene una factura y no se puede eliminar",
     eliminarAviso: "Esta acción no se puede deshacer.",
     // Vista previa
     previewTitulo: (id: string | number) => `Vista previa de la cotización ${id}`,

@@ -279,7 +279,7 @@ export default function QuotesPage() {
       setInvoices(prevInvoices => prevInvoices.filter(inv => inv.quote_id !== quoteId))
     } catch (error) {
       console.error('Delete Quote Error:', error)
-      toast.error(es.cot.errorEliminar + error.message)
+      toast.error(error.message || es.cot.errorEliminar)
     }
   }
 

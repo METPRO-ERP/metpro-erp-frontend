@@ -18,9 +18,6 @@ export default function DeleteQuoteModal({ isOpen, onClose, onConfirm, quoteId, 
               <p className='text-red-600 font-medium mb-2'>
                 {es.cot.eliminarConFactura}
               </p>
-              <p className='text-ink'>
-                {es.cot.eliminarConFacturaAviso}
-              </p>
             </div>
           ) : (
             <div className='mb-6'>
@@ -38,14 +35,16 @@ export default function DeleteQuoteModal({ isOpen, onClose, onConfirm, quoteId, 
               onClick={onClose}
               variant='outline'
             >
-              {es.cot.cancelar}
+              {isInvoiced ? es.comun.cerrar : es.cot.cancelar}
             </Button>
-            <Button
-              onClick={onConfirm}
-              variant='destructive'
-            >
-              {es.cot.eliminar}
-            </Button>
+            {!isInvoiced && (
+              <Button
+                onClick={onConfirm}
+                variant='destructive'
+              >
+                {es.cot.eliminar}
+              </Button>
+            )}
           </div>
         </div>
       </div>
