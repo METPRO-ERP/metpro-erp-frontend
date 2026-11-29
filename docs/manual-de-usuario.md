@@ -1,6 +1,6 @@
 # Manual de Usuario — METPRO ERP
 
-Versión de borrador. Estado: en redacción por capítulos.
+Versión 1.0 — 29 de noviembre de 2026.
 
 Este manual describe las pantallas y reglas del sistema tal como aparecen en la aplicación. Los nombres de botones, campos y mensajes están escritos exactamente como aparecen en pantalla. Si una pantalla no coincide con este manual, la aplicación es la referencia y el cambio debe reportarse.
 

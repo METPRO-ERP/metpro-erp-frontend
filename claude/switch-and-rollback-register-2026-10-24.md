@@ -620,3 +620,5 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - Frontend HTTP, last 1h: 5xx 0.00% (0 of 666); 4xx 4, not counted, not investigated in this stage.
 - Backend untouched. No variable change.
 - ROLLBACK (until Sam's production check passes): redeploy b74a40dc-afac-4223-b60c-29b2fd204f1b (commit 9b78c52).
+- 2026-11-29 (later): Sam's production check PASSED on deployment 348c79c0-b8bf-4fc9-9daf-0d86061b4342 (Eliminar flow verified). Deploy closed. Rollback b74a40dc-afac-4223-b60c-29b2fd204f1b (commit 9b78c52) released; no longer the active rollback target.
+- 2026-11-29 (later): user manual header changed to "Versión 1.0 — 29 de noviembre de 2026." (docs/manual-de-usuario.md, line 3).
