@@ -531,3 +531,73 @@ Estados de entrega de la cotización:
 | "No se pudo cargar el estado de entrega." | Recargue la página. |
 
 ---
+
+## 8. Proyectos
+
+### Qué es
+
+Es el seguimiento de los trabajos aprobados. Relaciona cada proyecto con su cotización y su factura.
+
+[Captura: pantalla Proyectos]
+
+### Quién lo puede usar
+
+Todos los usuarios con sesión iniciada.
+
+### Paso a paso
+
+Ver proyectos:
+
+1. Entre a **Proyectos**.
+2. Revise la lista. Cada proyecto muestra su **Cotización** y su **Factura**.
+
+Crear un proyecto:
+
+1. Presione **Nuevo proyecto**.
+2. Complete **Nombre del proyecto**. Es obligatorio.
+3. Elija el cliente. Es obligatorio.
+4. Complete **Dirección de la obra**, **Descripción corta del trabajo** y **Presupuesto estimado** si los necesita.
+5. Complete la fecha de inicio. Es obligatoria. Si pone fecha de fin, debe ser posterior a la de inicio.
+6. Guarde el proyecto. El sistema muestra: "Proyecto creado".
+
+Los proyectos también se crean solos al aprobar una cotización.
+
+Estados del proyecto (en pantalla):
+
+| Estado | Significado |
+|---|---|
+| Pendiente | Sin iniciar. |
+| Planificación | En planificación. |
+| En progreso | En ejecución. |
+| En pausa | Detenido temporalmente. |
+| Completado | Terminado. |
+| Cancelado | Cancelado. |
+
+En la lista, un proyecto sin factura muestra "Aún sin factura". Un proyecto creado a mano muestra "Creado manualmente".
+
+Eliminar un proyecto:
+
+1. Presione **Eliminar**.
+2. Confirme. El sistema advierte: "¿Eliminar este proyecto? Esta acción no se puede deshacer."
+
+Nota: Órdenes de trabajo, materiales y tareas aparecen en el sistema como "Próximamente". No hay pasos para ellas en esta versión.
+
+### Reglas que no se pueden romper
+
+- Eliminar un proyecto no se puede deshacer.
+- La fecha de fin debe ser posterior a la fecha de inicio.
+- Los proyectos de cotizaciones aprobadas se crean solos. No cree un duplicado a mano sin revisar la lista.
+
+### Errores comunes y qué hacer
+
+| Mensaje o situación | Qué hacer |
+|---|---|
+| "El nombre es obligatorio" | Escriba el nombre del proyecto. |
+| "Selecciona un cliente" | Elija el cliente. |
+| "La fecha de inicio es obligatoria" | Escriba la fecha de inicio. |
+| "La fecha de fin debe ser posterior a la fecha de inicio" | Corrija la fecha de fin. |
+| "No se pudieron cargar los proyectos" | Recargue la página. |
+| "No se pudo guardar el proyecto" | Repita la acción. Si el error continúa, avise a un administrador. |
+| "Proyecto no encontrado" | El proyecto ya no existe. Vuelva a la lista. |
+
+---
