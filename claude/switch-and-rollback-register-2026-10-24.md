@@ -491,3 +491,13 @@ Not in this step: landing, applying the migration to production, deploying, the 
 - Railway: no deployment fired from the push. Latest before pin: 12eb1cc6 SUCCESS on 4d2c178 (metpro-erp-frontend, project unique-endurance).
 - Switch INVENTORY_INVOICE_LINK_ENABLED: backend variable, absent; this stretch touches no backend.
 - Rollback: pin 4d2c178 (deployment 12eb1cc6).
+
+## Invoice-linked stock Step 2 — Stage 2 DEPLOY (2026-11-29)
+- metpro-erp-frontend (project unique-endurance, service ddc5e8bc) pinned to bc5bb6d (METPRO-ERP/metpro-erp-frontend main, staged=false).
+- Deployment 81864a1c-9107-4f23-8f8a-b9b4241f6fb2: SUCCESS, commit bc5bb6d (SHA match). Previous 12eb1cc6 (4d2c178) now REMOVED.
+- Start log clean: Next.js 16.1.5 ready, no start errors.
+- Post-deploy log: one event class at 10:41Z, "Failed to find Server Action" (stale client build after redeploy). Not a 5xx.
+- Frontend HTTP, last 4h: 5xx 0.00% (0 of 77); 4xx 52 (not counted by the rate). Not investigated in this stage.
+- Backend: untouched. INVENTORY_INVOICE_LINK_ENABLED absent (backend variable).
+- Rollback: pin 4d2c178 (deployment 12eb1cc6 is removed; redeploy from source at 4d2c178).
+- Sam production check: pending (app health; live switch-off proof: no flag control on item forms, no Origen column, no exceptions panel on Inventario or F-10039; no Anular on M-000004).
