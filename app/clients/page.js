@@ -4,7 +4,7 @@ import toast from "react-hot-toast"
 import { dt } from "@/components/ui/data-table";
 export const dynamic = "force-dynamic";
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from "next/link";
 import { api } from '@/lib/api'
 import CSVImportModal from '@/components/client/CSVImportModal'
@@ -15,6 +15,7 @@ import { ResponsiveList, ListCard } from '@/components/ui/responsive-list'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 import SuppliersPanel from '@/components/suppliers/SuppliersPanel'
 import PaymentTermsFields from '@/components/quotes/PaymentTermsFields'
+import { revealEditForm } from '@/lib/productEditFocus'
 import { usePaymentDueEnabled, parseDays } from '@/lib/paymentDue'
 import { CLIENT_DOC_FILTERS, clientIdsWithDocuments, filterClientsByDocuments, clientCountLabel } from '@/lib/clientDocFilter'
 
@@ -31,6 +32,17 @@ export default function ClientsPage() {
     notes: ''
   })
   const [editingClient, setEditingClient] = useState(null)
+  // Counts edit starts only. Create mode never changes it, so no reveal on load, save or Cancelar.
+  const [editRequest, setEditRequest] = useState(0)
+  const editFormRef = useRef(null)
+  const nameFieldRef = useRef(null)
+  useEffect(() => {
+    revealEditForm({ request: editRequest, form: editFormRef.current, nameField: nameFieldRef.current })
+  }, [editRequest])
+  const startEdit = (client) => {
+    setEditingClient(client)
+    setEditRequest((n) => n + 1)
+  }
   const [loading, setLoading] = useState(false)
   const [importModalOpen, setImportModalOpen] = useState(false)
   const [loadError, setLoadError] = useState(null) // E-07: visible load failure with retry
@@ -147,7 +159,7 @@ export default function ClientsPage() {
     return (
       <div className='flex flex-wrap items-center justify-end gap-3'>
         <Button
-          onClick={() => setEditingClient(client)}
+          onClick={() => startEdit(client)}
           variant='ghost' size='sm' className='text-accent hover:bg-accent/10 hover:text-accent-strong'
         >
           Editar
@@ -209,7 +221,7 @@ export default function ClientsPage() {
       <ErrorBanner message={loadError} onRetry={fetchClients} />
 
       {/* Create/Edit Client Form */}
-      <div className='bg-surface rounded-lg shadow p-6 mb-8'>
+      <div ref={editFormRef} className='bg-surface rounded-lg shadow p-6 mb-8 scroll-mt-24'>
         <h2 className='text-xl font-semibold mb-4'>
           {editingClient ? es.cli.editar : es.cli.nuevo}
         </h2>
@@ -218,7 +230,7 @@ export default function ClientsPage() {
           onSubmit={editingClient ? handleUpdateClient : handleCreateClient}
           className='grid grid-cols-1 md:grid-cols-2 gap-4'
         >
-          <input aria-label={es.cli.empresa}
+          <input ref={nameFieldRef} aria-label={es.cli.empresa}
             type='text'
             placeholder={es.cli.empresa}
             value={editingClient ? editingClient.company_name : newClient.company_name}
