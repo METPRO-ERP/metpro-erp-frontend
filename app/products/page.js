@@ -4,7 +4,7 @@ import toast from "react-hot-toast"
 import ErrorBanner from "@/components/ui/ErrorBanner";
 import { dt } from "@/components/ui/data-table";
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { usePdfOptions } from '@/lib/pdfOptions'
 import { UnitInput } from '@/components/quotes/UnitInput'
 import { api } from "@/lib/api"
@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { fb } from '@/components/ui/filter-bar'
 import { money } from '@/lib/money'
 import { ResponsiveList, ListCard } from '@/components/ui/responsive-list'
+import { revealEditForm } from '@/lib/productEditFocus'
 
 // B3 dimensions: '' means empty (sent as null). Sent only when the backend switch is on.
 // Area and volume are calculated by the backend. They are sent only when the user turns on the manual override.
@@ -54,6 +55,17 @@ export default function ProductsPage() {
   const [loadError, setLoadError] = useState(null)
   const [newProduct, setNewProduct] = useState({ name: '', description: '', unit_price: 0, cost: '', unit_of_measure: '' })
   const [editingProduct, setEditingProduct] = useState(null)
+  // Counts edit starts only. Create mode never changes it, so no reveal on load, save or Cancelar.
+  const [editRequest, setEditRequest] = useState(0)
+  const editFormRef = useRef(null)
+  const nameFieldRef = useRef(null)
+  useEffect(() => {
+    revealEditForm({ request: editRequest, form: editFormRef.current, nameField: nameFieldRef.current })
+  }, [editRequest])
+  const startEdit = (product) => {
+    setEditingProduct(product)
+    setEditRequest((n) => n + 1)
+  }
   const [loading, setLoading] = useState(false)
   const [importResult, setImportResult] = useState(null)
   const [csvFile, setCsvFile] = useState(null)
@@ -180,7 +192,7 @@ const handleUpdateProduct = async (e) => {
     return (
       <div className='flex flex-wrap items-center justify-end gap-3'>
         <Button
-          onClick={() => setEditingProduct(product)}
+          onClick={() => startEdit(product)}
           variant='ghost' size='sm' className='text-accent hover:bg-accent/10 hover:text-accent-strong'
         >
           {es.prod.editarBoton}
@@ -228,7 +240,7 @@ const handleUpdateProduct = async (e) => {
       </div>
 
       {/* Create / Edit Product */}
-      <div className='bg-surface rounded-lg shadow p-6 mb-8'>
+      <div ref={editFormRef} className='bg-surface rounded-lg shadow p-6 mb-8 scroll-mt-24'>
         <h2 className='text-xl font-semibold mb-4'>
           {editingProduct ? es.prod.editar : es.prod.nuevo}
         </h2>
@@ -237,7 +249,7 @@ const handleUpdateProduct = async (e) => {
           onSubmit={editingProduct ? handleUpdateProduct : handleCreateProduct}
           className='grid grid-cols-1 md:grid-cols-3 gap-4'
         >
-          <input aria-label={es.prod.nombre}
+          <input ref={nameFieldRef} aria-label={es.prod.nombre}
             type='text'
             placeholder={es.prod.nombre}
             value={editingProduct ? editingProduct.name : newProduct.name}
