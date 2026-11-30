@@ -13,6 +13,7 @@ import RecordPaymentModal from "@/components/invoices/RecordPaymentModal";
 import StatusPill from "@/components/ui/StatusPill";
 import StatusHistoryLink from "@/components/StatusHistoryLink";
 import { PageHeader } from "@/components/ui/page-header";
+import { BackLink } from "@/components/ui/back-link";
 import { Button } from "@/components/ui/button";
 import SendToClientButton from "@/components/SendToClientButton";
 import FullCopyButton from "@/components/FullCopyButton";
@@ -265,6 +266,7 @@ export default function InvoiceDetailPage() {
     <div className="min-h-screen bg-canvas p-6">
       <div className="max-w-4xl mx-auto bg-surface shadow rounded-lg p-6">
 
+        <BackLink href="/invoices" label="Facturas" />
         <PageHeader title={`Factura #${invoice.invoice_number}`} />
 
         <div className="grid grid-cols-2 gap-4 mb-6">
