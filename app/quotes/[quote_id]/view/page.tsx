@@ -13,6 +13,7 @@ import { fmtDay, fmtTimestamp } from "@/lib/dates";
 import StatusHistoryLink from "@/components/StatusHistoryLink";
 import { money as libMoney, qty } from "@/lib/money";
 import FullCopyButton from "@/components/FullCopyButton";
+import { BackLink } from "@/components/ui/back-link";
 import QuoteDeliveryState from "@/components/quotes/QuoteDeliveryState";
 import { getPdfOptions, UNIT_MAX_LENGTH } from "@/lib/pdfOptions";
 
@@ -171,6 +172,7 @@ export default function QuotePublicView() {
   return (
     <div className="min-h-screen bg-canvas px-2 py-6 text-ink sm:px-4 sm:py-10 print:bg-white print:py-0">
       <div className="mx-auto max-w-[860px] rounded-lg border border-line bg-surface p-4 shadow-card sm:p-10 print:border-0 print:p-0 print:shadow-none">
+        <BackLink href="/quotes" label="Cotizaciones" className="print:hidden" />
         <h1 className="sr-only">Cotización {quote.quote_number != null ? `Q-${quote.quote_number}` : ""}</h1>
 
         <ErrorBanner message={warning} />

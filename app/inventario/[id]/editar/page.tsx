@@ -5,6 +5,7 @@ import type { Route } from "next";
 import { useParams, useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { PageHeader } from "@/components/ui/page-header";
+import { BackLink } from "@/components/ui/back-link";
 import ErrorBanner from "@/components/ui/ErrorBanner";
 import InventarioGate from "@/components/inventario/InventarioGate";
 import ItemForm from "@/components/inventario/ItemForm";
@@ -40,6 +41,7 @@ function Editar({ invoiceLink }: { invoiceLink: boolean }) {
 
   return (
     <div className="space-y-6 text-ink">
+      <BackLink href="/inventario" label="Inventario" />
       <PageHeader title="Editar artículo" subtitle={`${item.sku} · el código, el tipo y la unidad no se cambian`} />
       <ItemForm
         initial={item}
