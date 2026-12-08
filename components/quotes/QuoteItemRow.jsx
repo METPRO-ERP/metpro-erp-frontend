@@ -3,6 +3,7 @@ import { money } from "@/lib/money"
 import { usePdfOptions } from "@/lib/pdfOptions";
 import { UnitInput } from "@/components/quotes/UnitInput";
 import { Button } from "@/components/ui/button";
+import { PriceInput } from "@/components/quotes/PriceInput";
 export default function QuoteItemRow({ 
   item, 
   index, 
@@ -87,10 +88,9 @@ const lineTotal = (base - discount).toFixed(2)
         </div>
         <div>
           <label className='block text-xs font-medium mb-1'>{es.cot.precioUnitarioUsd}</label>
-          <input aria-label={es.cot.precioUnitarioUsd}
-            type='number'
-            value={item.unit_price}
-            onChange={(e) => onChange(index, 'unit_price', parseFloat(e.target.value) || 0)}
+          <PriceInput aria-label={es.cot.precioUnitarioUsd}
+            value={item.unit_price ?? 0}
+            onChange={(price) => onChange(index, 'unit_price', price)}
             className='w-full border p-2 rounded text-sm'
             min='0'
             step='0.01'
