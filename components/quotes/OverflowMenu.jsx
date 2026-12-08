@@ -1,5 +1,7 @@
 import { es } from "@/lib/i18n/es";
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
+import { menuPosition } from '@/lib/menuPosition'
 import { useCurrentRole } from '@/lib/currentRole'
 import { Button } from "@/components/ui/button";
 
@@ -18,14 +20,19 @@ export default function OverflowMenu({
   canManage = true,
 }) {
   const [isOpen, setIsOpen] = useState(false)
-  const menuRef = useRef(null)
+  const [pos, setPos] = useState(null)
+  const triggerRef = useRef(null)
+  const panelRef = useRef(null)
   const { isAdmin } = useCurrentRole()
 
+  // The panel is portaled to <body>, so it is not clipped by the table's scroll box
+  // and not trapped in a sticky cell's stacking context. Clicks inside it count as inside.
   useEffect(() => {
     function handleClickOutside(event) {
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
-        setIsOpen(false)
-      }
+      const t = event.target
+      if (triggerRef.current && triggerRef.current.contains(t)) return
+      if (panelRef.current && panelRef.current.contains(t)) return
+      setIsOpen(false)
     }
 
     if (isOpen) {
@@ -37,8 +44,38 @@ export default function OverflowMenu({
     }
   }, [isOpen])
 
+  // Place the panel from the trigger's current rect. Runs before paint on open,
+  // and again on scroll or resize so the panel follows its trigger.
+  const placePanel = useCallback(() => {
+    if (!triggerRef.current || !panelRef.current) return
+    const r = triggerRef.current.getBoundingClientRect()
+    setPos(
+      menuPosition({
+        trigger: { top: r.top, bottom: r.bottom, left: r.left, right: r.right },
+        menuWidth: panelRef.current.offsetWidth,
+        menuHeight: panelRef.current.offsetHeight,
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
+      })
+    )
+  }, [])
+
+  useLayoutEffect(() => {
+    if (isOpen) placePanel()
+  }, [isOpen, placePanel])
+
+  useEffect(() => {
+    if (!isOpen) return
+    window.addEventListener('scroll', placePanel, true)
+    window.addEventListener('resize', placePanel)
+    return () => {
+      window.removeEventListener('scroll', placePanel, true)
+      window.removeEventListener('resize', placePanel)
+    }
+  }, [isOpen, placePanel])
+
   return (
-    <div className='relative' ref={menuRef}>
+    <div className='relative' ref={triggerRef}>
       <Button
         onClick={() => setIsOpen(!isOpen)}
         variant='ghost' size='icon'
@@ -49,8 +86,12 @@ export default function OverflowMenu({
         </svg>
       </Button>
 
-      {isOpen && (
-        <div className='absolute right-0 mt-2 w-56 bg-surface rounded-lg shadow-card border z-50'>
+      {isOpen && createPortal(
+        <div
+          ref={panelRef}
+          className='fixed w-56 bg-surface rounded-lg shadow-card border z-50'
+          style={pos ? { top: pos.top, left: pos.left } : { top: 0, left: 0, visibility: 'hidden' }}
+        >
           <div className='py-1'>
             <button
               onClick={() => {
@@ -174,7 +215,8 @@ export default function OverflowMenu({
               </>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )
