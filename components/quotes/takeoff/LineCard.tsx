@@ -1,6 +1,7 @@
 "use client";
 
 import { Chip } from "@/components/ui/chip";
+import { PriceInput } from "@/components/quotes/PriceInput";
 import { es } from "@/lib/i18n/es";
 import { formatMoney, lineProblem, lineTotal, type TakeOffLine } from "@/lib/takeOffLines";
 import type { DiscountType } from "@/lib/quotingApi";
@@ -103,12 +104,11 @@ export function LineCard({
             </label>
             <label className="block text-xs text-muted">
               {es.cot.precioUnitarioLabel}
-              <input
-                type="number"
+              <PriceInput
                 min={0}
                 step="any"
                 value={line.unit_price}
-                onChange={(e) => onChange({ unit_price: Number(e.target.value) })}
+                onChange={(price) => onChange({ unit_price: price })}
                 className={takeOffInputClass}
               />
             </label>
